@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pevná řádová čárka: formát</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+.bw{overflow-x:auto;margin:14px 0}
+.bw table{border-collapse:collapse;font-family:var(--mono);text-align:center;min-width:100%}
+.bw td,.bw th{border:1px solid var(--line);padding:6px 8px}
+.bw th{font-weight:600;color:var(--muted);font-size:.85rem}
+.bw .pt{border-left:3px solid var(--accent)}
+.bw .sg{background:var(--warn-soft)}
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0002-pevna-carka-aritmetika.html">Lekce 2: aritmetika →</a> · <a href="../reference/pevna-carka.html">Tahák: pevná řádová čárka</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · pevná řádová čárka · lekce 1</div>
+<h1>Formát UQm.f a Qm.f: čtení a převody</h1>
+<p class="lede">Po lekci přečteš libovolný byte v pevné řádové čárce, určíš rozsah a rozlišení formátu a převedeš reálné číslo tam i zpět. Přesně to procvičují sebetesty 07.01 a 07.02.</p>
+</header>
+
+<h2>1. Čárka je jen dohoda</h2>
+<p>V paměti leží obyčejné celé číslo. Formát jen říká, <b>kam si domyslíš řádovou čárku</b>. Bity za čárkou mají váhy ½, ¼, ⅛, …</p>
+<div class="bw"><table>
+<tr><th>bit</th><th>b7</th><th>b6</th><th>b5</th><th>b4</th><th class="pt">b3</th><th>b2</th><th>b1</th><th>b0</th></tr>
+<tr><th>UQ4.4</th><td>8</td><td>4</td><td>2</td><td>1</td><td class="pt">0,5</td><td>0,25</td><td>0,125</td><td>0,0625</td></tr>
+<tr><th>Q3.4</th><td class="sg">−8</td><td>4</td><td>2</td><td>1</td><td class="pt">0,5</td><td>0,25</td><td>0,125</td><td>0,0625</td></tr>
+</table></div>
+
+<div class="box rule">
+<p><b>UQm.f</b> (bez znaménka): m bitů celé části + f bitů zlomkové části, celkem <b>m + f</b> bitů.</p>
+<p><b>Qm.f</b> (se znaménkem, dvojkový doplněk): <b>znaménkový bit + m + f</b>, celkem <b>1 + m + f</b> bitů. Znaménko se do m <b>nepočítá</b>. Znaménkový bit má váhu <span class="f">−2<sup>m</sup></span>.</p>
+<p>V testech je formát vždy vztažený k bytu (8 bitů) nebo slovu (16 bitů): UQ4.4, UQ0.8, Q3.4, Q0.7, Q7.8…</p>
+</div>
+
+<h2>2. Rozsah a rozlišení</h2>
+<table>
+<tr><th></th><th>nejmenší</th><th>největší</th><th>rozlišení (krok)</th></tr>
+<tr><td><b>UQm.f</b></td><td><span class="f">0</span></td><td><span class="f">2<sup>m</sup> − 2<sup>−f</sup></span></td><td><span class="f">2<sup>−f</sup></span></td></tr>
+<tr><td><b>Qm.f</b></td><td><span class="f">−2<sup>m</sup></span></td><td><span class="f">2<sup>m</sup> − 2<sup>−f</sup></span></td><td><span class="f">2<sup>−f</sup></span></td></tr>
+</table>
+<p>Příklad Q3.4: nejmenší −8 (<span class="f">1000.0000</span>), největší 8 − 1/16 = 7,9375 (<span class="f">0111.1111</span>), krok 0,0625.</p>
+
+<h2>3. Převod reálného čísla do formátu</h2>
+<div class="box rule">
+<p><b>1.</b> Vynásob číslo <span class="f">2<sup>f</sup></span>. Vyjde celé číslo N (v testu vždy vyjde přesně).</p>
+<p><b>2.</b> N zapiš binárně na celou šířku formátu. Záporné: zapiš |N|, <b>invertuj</b> a <b>přičti 1</b> (dvojkový doplněk).</p>
+<p><b>3.</b> Čárku napiš f bitů zprava.</p>
+</div>
+<p><b>Příklad:</b> −2,75 do Q3.4 (8 bitů).</p>
+<ul>
+<li><span class="f">−2,75 · 2<sup>4</sup> = −44</span></li>
+<li><span class="f">44 = 0010 1100</span> → invertuj <span class="f">1101 0011</span> → +1 <span class="f">1101 0100</span></li>
+<li>čárka 4 bity zprava: <span class="f">1101.0100</span></li>
+</ul>
+<p>Kontrola váhami: −8 + 4 + 1 + 0,25 = −2,75 ✔</p>
+
+<h2>4. Převod zpět</h2>
+<div class="box rule">
+<p>Buď <b>sečti váhy</b> jedniček (znaménkový bit = −2<sup>m</sup>),</p>
+<p>nebo vezmi celý byte jako celé číslo N (u Q se znaménkem) a vyděl <span class="f">2<sup>f</sup></span>.</p>
+</div>
+<p><b>Příklad:</b> <span class="f">1101.0100</span> v Q3.4 → byte = 212 → se znaménkem 212 − 256 = −44 → −44 / 16 = <b>−2,75</b>.</p>
+
+<div class="box trap">
+<p><b>Pasti:</b></p>
+<p>U Q formátu nezapomeň na znaménkový bit: Q3.4 má 1 + 3 + 4 = 8 bitů, ne 7.</p>
+<p>Stejné bity znamenají v UQ4.4 a v Q3.4 něco jiného: <span class="f">1101.0100</span> je v UQ4.4 13,25, v Q3.4 −2,75.</p>
+<p>Q0.7 je rozsah −1 až 0,9921875. Hodnota 1 se do něj nevejde.</p>
+</div>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p>Hodnoty se generují náhodně, stejně jako v sebetestech. Desetinnou čárku piš čárkou nebo tečkou, u bitů je tečka nepovinná.</p>
+<h3>a) Váha bitu</h3>
+<div id="d1"></div>
+<h3>b) Rozsah a rozlišení</h3>
+<div id="d2"></div>
+<h3>c) Reálné číslo → bity</h3>
+<div id="d3"></div>
+<h3>d) Bity → reálné číslo</h3>
+<div id="d4"></div>
+
+<footer class="lesson">
+<p><b>Zdroj:</b> definice formátů podle zadání sebetestů 07.01 a 07.02 v LMS kurzu ZDS. Stejnou konvenci (znaménko se do m nepočítá) popisuje <a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q (number format), Wikipedia</a>. Po lekci si udělej sebetesty <b>07.01 a 07.02</b> v LMS.</p>
+<p><a href="0002-pevna-carka-aritmetika.html"><b>Další lekce: aritmetika v pevné řádové čárce →</b></a></p>
+</footer>
+</main>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/drill.js"></script>
+<script src="../assets/fxp.js"></script>
+<script>
+Quiz.mount("q1",[
+ {q:"Kolik je <span class='f'>1010.0110</span> ve formátu UQ4.4?", a:["10,625","10,375","10,750"], ok:1,
+  why:"8 + 2 = 10, za čárkou 0,25 + 0,125 = 0,375."},
+ {q:"Rozsah formátu Q3.4 je:", a:["−8 až 7,9375","−7,9375 až 7,9375","−16 až 15,9375"], ok:0,
+  why:"Qm.f: −2<sup>m</sup> až 2<sup>m</sup> − 2<sup>−f</sup> = −8 až 8 − 0,0625."},
+ {q:"Rozlišení formátu Q1.6 je:", a:["0,03125","0,0078125","0,015625"], ok:2,
+  why:"2<sup>−6</sup> = 1/64 = 0,015625. Rozlišení závisí jen na f."},
+ {q:"Kolik bitů zabírá formát Q7.8?", a:["15 bitů","16 bitů","17 bitů"], ok:1,
+  why:"1 znaménkový + 7 + 8 = 16, tedy slovo."},
+ {q:"Jakou váhu má znaménkový bit ve formátu Q2.5?", a:["−8","−2","−4"], ok:2,
+  why:"Váha znaménka je −2<sup>m</sup> = −2² = −4."},
+ {q:"Byte <span class='f'>1000.0000</span> v Q3.4 znamená:", a:["−8","0","+8"], ok:0,
+  why:"Jen znaménkový bit s váhou −8. Je to nejmenší číslo formátu."}
+]);
+
+const B=s=>`<span class='f'>${s}</span>`;
+Drill.mount("d1",()=>{
+  const F=FX.randFmt(Math.random()<.6);const k=FX.r(0,F.w-1);
+  const sign=F.signed&&k===F.w-1;const wt=sign?-Math.pow(2,F.m):Math.pow(2,k-F.f);
+  return {q:`Jakou váhu má bit <b>b${k}</b> ve formátu <b>${F.name}</b> (${F.w} bitů, b0 je vpravo)?`,
+    fields:[{label:"váha:",type:"num",ans:wt,show:FX.cz(wt)}],
+    sol:sign?`b${k} je znaménkový bit, váha −2<sup>m</sup> = −2<sup>${F.m}</sup>.`:`Čárka je za bitem b${F.f}. Bit b${k} má váhu 2<sup>${k}−${F.f}</sup> = 2<sup>${k-F.f}</sup>.`};
+});
+Drill.mount("d2",()=>{
+  const F=FX.randFmt(Math.random()<.5);
+  return {q:`Formát <b>${F.name}</b>: urči nejmenší a největší číslo a rozlišení.`,
+    fields:[{label:"nejmenší:",type:"num",ans:F.min,show:FX.cz(F.min)},{label:"největší:",type:"num",ans:F.max,show:FX.cz(F.max)},{label:"rozlišení:",type:"num",ans:F.res,show:FX.cz(F.res)}],
+    sol:F.signed?`Q: −2<sup>${F.m}</sup> až 2<sup>${F.m}</sup> − 2<sup>−${F.f}</sup>, krok 2<sup>−${F.f}</sup>.`:`UQ: 0 až 2<sup>${F.m}</sup> − 2<sup>−${F.f}</sup>, krok 2<sup>−${F.f}</sup>.`};
+});
+Drill.mount("d3",()=>{
+  const F=FX.randFmt(Math.random()<.6);const N=FX.randN(F,true);const x=N/Math.pow(2,F.f);
+  const b=FX.bitsOf(N,F);
+  let sol=`${FX.cz(x)} · 2<sup>${F.f}</sup> = ${N}.<br>`;
+  if(N<0){const p=FX.bin(-N,F.w);const inv=p.replace(/[01]/g,c=>c==='0'?'1':'0');
+    sol+=`|N| = ${-N} = ${B(p)} → invertuj ${B(inv)} → +1 ${B(FX.bin(N,F.w))}.<br>`;}
+  else sol+=`${N} = ${B(FX.bin(N,F.w))}.<br>`;
+  sol+=`Čárka ${F.f} bitů zprava: ${B(b)}.`;
+  return {q:`Převeď <b>${FX.cz(x)}</b> do formátu <b>${F.name}</b> (${F.w} bitů).`,
+    fields:[{label:"bity:",type:"bin",ans:b}],sol};
+});
+Drill.mount("d4",()=>{
+  const F=FX.randFmt(Math.random()<.6);const N=FX.randN(F,true);const x=N/Math.pow(2,F.f);
+  const u=FX.raw(N,F.w);
+  let sol=`Celý byte jako číslo: ${u}.`;
+  if(F.signed&&N<0)sol+=` MSB = 1, takže se znaménkem ${u} − ${Math.pow(2,F.w)} = ${N}.`;
+  sol+=` Vyděl 2<sup>${F.f}</sup>: ${N} / ${Math.pow(2,F.f)} = ${FX.cz(x)}.`;
+  return {q:`Jakou hodnotu má ${B(FX.bitsOf(N,F))} ve formátu <b>${F.name}</b>?`,
+    fields:[{label:"hodnota:",type:"num",ans:x,show:FX.cz(x)}],sol};
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tahák: pevná řádová čárka</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+td .f{font-size:1.05em}
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;line-height:1.6;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="../lessons/0001-pevna-carka-format.html">Lekce 1</a> · <a href="../lessons/0002-pevna-carka-aritmetika.html">Lekce 2</a></nav>
+<header class="lesson">
+<div class="kicker">ZDS · reference</div>
+<h1>Tahák: pevná řádová čárka</h1>
+<p class="lede">Formáty, rozsahy, převody a aritmetika na jedné stránce.</p>
+</header>
+
+<h2>Formáty</h2>
+<table>
+<tr><th></th><th>bitů</th><th>nejmenší</th><th>největší</th><th>rozlišení</th></tr>
+<tr><td><b>UQm.f</b></td><td>m + f</td><td>0</td><td><span class="f">2<sup>m</sup> − 2<sup>−f</sup></span></td><td><span class="f">2<sup>−f</sup></span></td></tr>
+<tr><td><b>Qm.f</b></td><td>1 + m + f</td><td><span class="f">−2<sup>m</sup></span></td><td><span class="f">2<sup>m</sup> − 2<sup>−f</sup></span></td><td><span class="f">2<sup>−f</sup></span></td></tr>
+</table>
+<p>m = bity celé části <b>bez znaménka</b>, f = bity za čárkou. Váha bitu: <span class="f">2<sup>pozice − f</sup></span>, znaménkový bit <span class="f">−2<sup>m</sup></span>.</p>
+
+<h2>Časté formáty (byte, slovo)</h2>
+<table>
+<tr><th>formát</th><th>rozsah</th><th>krok</th></tr>
+<tr><td>UQ8.0</td><td>0 … 255</td><td>1</td></tr>
+<tr><td>UQ4.4</td><td>0 … 15,9375</td><td>0,0625</td></tr>
+<tr><td>UQ0.8</td><td>0 … 0,99609375</td><td>0,00390625</td></tr>
+<tr><td>Q7.0</td><td>−128 … 127</td><td>1</td></tr>
+<tr><td>Q3.4</td><td>−8 … 7,9375</td><td>0,0625</td></tr>
+<tr><td>Q0.7</td><td>−1 … 0,9921875</td><td>0,0078125</td></tr>
+<tr><td>Q7.8 (16 b)</td><td>−128 … 127,99609375</td><td>0,00390625</td></tr>
+<tr><td>Q0.15 (16 b)</td><td>−1 … 0,999969482421875</td><td>2<sup>−15</sup></td></tr>
+</table>
+
+<h2>Mocniny dvou za čárkou</h2>
+<table>
+<tr><td>2<sup>−1</sup> = 0,5</td><td>2<sup>−2</sup> = 0,25</td><td>2<sup>−3</sup> = 0,125</td><td>2<sup>−4</sup> = 0,0625</td></tr>
+<tr><td>2<sup>−5</sup> = 0,03125</td><td>2<sup>−6</sup> = 0,015625</td><td>2<sup>−7</sup> = 0,0078125</td><td>2<sup>−8</sup> = 0,00390625</td></tr>
+</table>
+
+<h2>Převody</h2>
+<div class="box rule">
+<p><b>Reálné → bity:</b> x · 2<sup>f</sup> = N → N binárně na celou šířku (záporné: |N|, invertovat, +1) → čárka f bitů zprava.</p>
+<p><b>Bity → reálné:</b> sečti váhy, nebo celý byte jako číslo N (se znaménkem u Q: když MSB = 1, odečti 2<sup>šířka</sup>) a vyděl 2<sup>f</sup>.</p>
+</div>
+<pre class="calc">−2,75 → Q3.4:  −2,75·16 = −44;  44 = 0010 1100 → 1101 0011 → +1 → 1101.0100
+1101.0100 v Q3.4: 212 − 256 = −44;  −44/16 = −2,75</pre>
+
+<h2>Aritmetika</h2>
+<table>
+<tr><td><b>+ / −</b></td><td>stejný formát → sčítej bity jako celá čísla. Jiný formát → nejdřív zarovnej čárku (nuly vpravo, znaménko vlevo). A − B = A + doplněk B.</td></tr>
+<tr><td><b>×</b></td><td>UQm₁.f₁ × UQm₂.f₂ → UQ(m₁+m₂).(f₁+f₂); Qm₁.f₁ × Qm₂.f₂ → Q(m₁+m₂+1).(f₁+f₂)</td></tr>
+<tr><td><b>posuv</b></td><td>vlevo = ×2, vpravo = ÷2 (u Q kopíruj znaménkový bit)</td></tr>
+</table>
+
+<h2>Příznaky po součtu</h2>
+<table>
+<tr><td><b>N</b></td><td>MSB výsledku</td></tr>
+<tr><td><b>Z</b></td><td>výsledek = 0</td></tr>
+<tr><td><b>C</b></td><td>přenos z MSB → přetečení u UQ</td></tr>
+<tr><td><b>V</b></td><td>stejná znaménka sčítanců, opačné znaménko výsledku → přetečení u Q</td></tr>
+</table>
+</main>
+</body>
+</html>

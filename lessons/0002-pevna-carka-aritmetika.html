@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pevná řádová čárka: aritmetika</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0001-pevna-carka-format.html">← Lekce 1: formát</a> · <a href="../reference/pevna-carka.html">Tahák: pevná řádová čárka</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · pevná řádová čárka · lekce 2</div>
+<h1>Aritmetika v pevné řádové čárce</h1>
+<p class="lede">Sčítání, odčítání, příznaky N Z V C, násobení a posuvy. Navazuje na <a href="0001-pevna-carka-format.html">lekci 1</a>, převody tam už musíš zvládat.</p>
+</header>
+
+<h2>1. Součet ve stejném formátu</h2>
+<p>Když mají obě čísla <b>stejný formát</b>, sečteš bity jako obyčejná celá čísla. Čárka zůstane na svém místě.</p>
+<pre class="calc">  0010.1100   (2,75  v UQ4.4)
++ 0001.1000   (1,5   v UQ4.4)
+-----------
+  0100.0100   (4,25)</pre>
+
+<h2>2. Různé formáty: nejdřív zarovnej čárku</h2>
+<p>Čísla převeď na <b>stejný počet bitů za čárkou</b> (k menšímu f doplň nuly vpravo). Teprve pak sčítej.</p>
+<pre class="calc">2,5   v UQ6.2:  000010.10   → zarovnat na f = 4:  0010.1000
+0,375 v UQ4.4:                                     0000.0110
+                                                   ---------
+                                                   0010.1110  = 2,875</pre>
+<p class="side">U znaménkových čísel při rozšiřování vlevo kopíruj znaménkový bit (znaménkové rozšíření), ne nuly.</p>
+
+<h2>3. Odčítání = přičtení dvojkového doplňku</h2>
+<p><span class="f">A − B = A + (−B)</span>. Příklad v Q3.4: 1,5 − 2,75.</p>
+<pre class="calc">  0001.1000   ( 1,5)
++ 1101.0100   (−2,75 = doplněk 0010.1100)
+-----------
+  1110.1100   → byte 236 → 236 − 256 = −20 → −20 / 16 = −1,25 ✔</pre>
+
+<h2>4. Příznaky N Z V C</h2>
+<p>Sčítačka má n bitů a k výsledku nastaví čtyři příznaky:</p>
+<table>
+<tr><th>příznak</th><th>je 1, když…</th><th>k čemu</th></tr>
+<tr><td><b>N</b> negative</td><td>nejvyšší bit (MSB) výsledku je 1</td><td>výsledek je záporný (u Q)</td></tr>
+<tr><td><b>Z</b> zero</td><td>výsledek je samé nuly</td><td>výsledek je 0</td></tr>
+<tr><td><b>C</b> carry</td><td>vznikl přenos z MSB ven</td><td>přetečení u <b>UQ</b> (bez znaménka)</td></tr>
+<tr><td><b>V</b> overflow</td><td>oba sčítance mají stejné znaménko a výsledek opačné</td><td>přetečení u <b>Q</b> (se znaménkem)</td></tr>
+</table>
+<p><b>Příklad:</b> Q3.4, 6,5 + 2,5 = 9, ale Q3.4 sahá jen do 7,9375.</p>
+<pre class="calc">  0110.1000   (6,5)
++ 0010.1000   (2,5)
+-----------
+  1001.0000   → N=1  Z=0  C=0  V=1   (bity znamenají −7, výsledek je špatně)</pre>
+<div class="box trap">
+<p><b>Pozor:</b> C a V se vždy počítají z <b>bitů</b>, sčítačka neví, jestli jde o UQ, nebo Q. Ty pak vybereš, který příznak je pro daný formát důležitý.</p>
+<p>U <b>odčítání</b> se příznak C v různých procesorech definuje různě (přenos, nebo výpůjčka). Jak ho bere tvůj kurz, ověř v sebetestu <b>06.03</b> nebo v přednášce.</p>
+</div>
+
+<h2>5. Násobení a posuvy</h2>
+<div class="box rule">
+<p><b>Násobení:</b> bity vynásob jako celá čísla, počty bitů za čárkou se <b>sčítají</b>:</p>
+<p><span class="f">UQm₁.f₁ × UQm₂.f₂ → UQ(m₁+m₂).(f₁+f₂)</span></p>
+<p><span class="f">Qm₁.f₁ × Qm₂.f₂ → Q(m₁+m₂+1).(f₁+f₂)</span>, protože výsledek má 1+m₁+f₁ + 1+m₂+f₂ bitů a znaménko je jen jedno.</p>
+</div>
+<pre class="calc">10.10 (2,5 v UQ2.2) × 01.10 (1,5 v UQ2.2)
+bity: 10 × 6 = 60 = 0011 1100
+formát UQ4.4 → 0011.1100 = 3,75 ✔</pre>
+<p><b>Posuvy:</b> posuv o 1 bit <b>vlevo</b> = ×2, posuv <b>vpravo</b> = ÷2. U čísel se znaménkem se při posuvu vpravo kopíruje znaménkový bit (aritmetický posuv).</p>
+<p class="side">Pravidlo pro formát součinu je odvozené z počtu bitů. V přednáškách si ověř, jak se v kurzu zapisuje.</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<h3>a) Součet a příznaky</h3>
+<div id="d1"></div>
+<h3>b) Rozdíl v Qm.f</h3>
+<div id="d2"></div>
+<h3>c) Součin v UQm.f</h3>
+<div id="d3"></div>
+
+<footer class="lesson">
+<p><b>Zdroj:</b> osnova přednášek 7–8 a cvičení v LMS kurzu ZDS (součet a rozdíl ve dvojkovém doplňku, nastavení NZVC, aritmetika posuvů). Obecný popis aritmetiky Q formátu je na <a href="https://en.wikipedia.org/wiki/Q_(number_format)">Q (number format), Wikipedia</a>. Procvič i sebetest <b>06.03</b> (příznaky) v LMS.</p>
+</footer>
+</main>
+
+<script src="../assets/quiz.js"></script>
+<script src="../assets/drill.js"></script>
+<script src="../assets/fxp.js"></script>
+<script>
+Quiz.mount("q1",[
+ {q:"<span class='f'>0011.0100 + 0001.1100</span> v UQ4.4 je:", a:["0101.0000 = 5,0","0100.1000 = 4,5","0101.1000 = 5,5"], ok:0,
+  why:"3,25 + 1,75 = 5. Bity: 52 + 28 = 80 = 0101 0000."},
+ {q:"Které příznaky po součtu ukazují přetečení u čísel <b>se znaménkem</b> (Q)?", a:["příznak C","příznak V","příznak Z"], ok:1,
+  why:"V = oba sčítance stejné znaménko a výsledek opačné. C hlídá čísla bez znaménka."},
+ {q:"V Q3.4 sečteš <span class='f'>1100.0000 + 1100.0000</span> (−4 + −4). Jaké jsou C a V?", a:["C = 0, V = 0","C = 1, V = 1","C = 1, V = 0"], ok:2,
+  why:"192 + 192 = 384 → přenos ven (C=1), zbude 1000.0000 = −8. Oba záporné, výsledek záporný → V=0. −8 je v rozsahu, správně."},
+ {q:"Jaký formát má součin UQ3.5 × UQ1.3?", a:["UQ4.8","UQ3.8","UQ4.5"], ok:0,
+  why:"Celé části se sčítají (3 + 1), zlomkové taky (5 + 3)."},
+ {q:"Číslo 2,5 v UQ4.4 posuneš o 1 bit doprava. Vyjde:", a:["5","1,25","2,25"], ok:1,
+  why:"Posuv vpravo = dělení 2: 0010.1000 → 0001.0100 = 1,25."}
+]);
+
+const B=s=>`<span class='f'>${s}</span>`;
+Drill.mount("d1",()=>{
+  const F=FX.randFmt(Math.random()<.6);const N1=FX.randN(F,true),N2=FX.randN(F,true);
+  const u1=FX.raw(N1,F.w),u2=FX.raw(N2,F.w),W=Math.pow(2,F.w),s=u1+u2,u=s%W;
+  const msb=x=>x>=W/2?1:0;
+  const C=s>=W?1:0,Z=u===0?1:0,N=msb(u),V=(msb(u1)===msb(u2)&&msb(u)!==msb(u1))?1:0;
+  const rb=FX.dot(FX.bin(u,F.w),F.f);
+  return {q:`Formát <b>${F.name}</b>: ${B(FX.bitsOf(N1,F))} + ${B(FX.bitsOf(N2,F))}. Napiš ${F.w}bitový výsledek a příznaky.`,
+    fields:[{label:"výsledek:",type:"bin",ans:rb},{label:"N:",type:"num",ans:N},{label:"Z:",type:"num",ans:Z},{label:"V:",type:"num",ans:V},{label:"C:",type:"num",ans:C}],
+    sol:`Jako celá čísla bez znaménka: ${u1} + ${u2} = ${s}${C?` ≥ ${W}, takže přenos C=1 a zbude ${u}`:''}. Výsledek ${B(rb)}.<br>N = MSB = ${N}. Z = ${Z}. V: znaménka ${msb(u1)}, ${msb(u2)} → výsledek ${N} → V=${V}.<br>`+
+      (F.signed?`U ${F.name} rozhoduje V: ${V?'přeteklo, výsledek je špatně':'výsledek je správně'} (${FX.cz(N1/Math.pow(2,F.f))} + ${FX.cz(N2/Math.pow(2,F.f))}).`:`U ${F.name} rozhoduje C: ${C?'přeteklo, výsledek je špatně':'výsledek je správně'}.`)};
+});
+Drill.mount("d2",()=>{
+  const F=FX.randFmt(true);let N1,N2;
+  do{N1=FX.randN(F,true);N2=FX.randN(F,true);}while(N1-N2<F.lo||N1-N2>F.hi||N2===F.lo);
+  const W=Math.pow(2,F.w),d=N1-N2,neg=FX.raw(-N2,F.w);
+  const x=d/Math.pow(2,F.f);
+  return {q:`Formát <b>${F.name}</b>: spočítej ${B(FX.bitsOf(N1,F))} − ${B(FX.bitsOf(N2,F))}.`,
+    fields:[{label:"výsledek (bity):",type:"bin",ans:FX.bitsOf(d,F)},{label:"hodnota:",type:"num",ans:x,show:FX.cz(x)}],
+    sol:`Dvojkový doplněk menšitele: ${B(FX.bitsOf(-N2,F))}. Sečti: ${FX.raw(N1,F.w)} + ${neg} = ${FX.raw(N1,F.w)+neg}, beze přenosu zbude ${FX.raw(d,F.w)} → ${B(FX.bitsOf(d,F))}.<br>Hodnota: ${d} / ${Math.pow(2,F.f)} = ${FX.cz(x)}.`};
+});
+Drill.mount("d3",()=>{
+  const m1=FX.r(1,3),f1=FX.r(1,3),m2=FX.r(1,3),f2=FX.r(1,3);
+  const A=FX.F(m1,f1,false),Bf=FX.F(m2,f2,false);
+  const N1=FX.r(1,A.hi),N2=FX.r(1,Bf.hi),P=N1*N2,R=FX.F(m1+m2,f1+f2,false);
+  const x=P/Math.pow(2,f1+f2);
+  return {q:`Vynásob ${B(FX.bitsOf(N1,A))} (${A.name}) × ${B(FX.bitsOf(N2,Bf))} (${Bf.name}).`,
+    fields:[{label:"formát výsledku:",type:"text",ans:R.name},{label:"výsledek (bity):",type:"bin",ans:FX.bitsOf(P,R)},{label:"hodnota:",type:"num",ans:x,show:FX.cz(x)}],
+    sol:`Formát: UQ(${m1}+${m2}).(${f1}+${f2}) = ${R.name}, ${R.w} bitů.<br>Bity jako celá čísla: ${N1} × ${N2} = ${P} → ${B(FX.bitsOf(P,R))}.<br>Hodnota: ${P} / 2<sup>${f1+f2}</sup> = ${FX.cz(x)}.`};
+});
+</script>
+</body>
+</html>
