@@ -8,4 +8,6 @@ Statický web pro učení předmětu Základy digitálních systémů (VŠB) na 
   - tahák (`reference/pevna-carka.html`)
   - lekce s kvízy a generátorem náhodných příkladů (`lessons/`)
 
+**Web:** https://mradikyt.github.io/ZDS-Web/
+
 Začni na `index.html`. Web je čisté HTML, CSS a JavaScript bez sestavování, takže běží přímo na GitHub Pages.
