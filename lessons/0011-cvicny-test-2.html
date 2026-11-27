@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cvičný test 2</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0010-cvicny-test-1.html">← Cvičný test 1</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · cvičný test 2</div>
+<h1>Cvičný test 2: čísla</h1>
+<p class="lede">Číselné soustavy, reprezentace celých čísel a jejich aritmetika (témata 4–6).</p>
+</header>
+
+<div class="box rule"><p><b>Jak na to:</b> nejdřív teoretické otázky, pak 8 náhodných příkladů. Počítej na papír, piš kroky. Každý příklad zkontroluj zvlášť, postup uvidíš po kliknutí. Tlačítko dole vygeneruje úplně nový test.</p></div>
+
+<h2>Teorie</h2>
+<div id="q1"></div>
+
+<h2>Příklady</h2>
+<div id="t1"></div>
+<div id="t2"></div>
+<div id="t3"></div>
+<div id="t4"></div>
+<div id="t5"></div>
+<div id="t6"></div>
+<div id="t7"></div>
+<div id="t8"></div>
+
+<p><button type="button" class="btn-new" onclick="location.reload()" style="font:inherit;padding:10px 18px;border-radius:6px;border:0;background:var(--accent);color:#fff;cursor:pointer">Nový test</button></p>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix([].concat(ZQ.soustavy,ZQ.integer,ZQ.aritm),10));
+const pool=[IN.fromDec,IN.toDec,IN.hexBin,IN.frac,IN.base,IN.bcd,IN.codes,IN.decode,IN.ext,IN.add,IN.add,IN.shift,IN.mul];
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const order=sh(pool).concat(sh(pool));
+for(let k=1;k<=8;k++)Drill.mount("t"+k,order[k-1]);
+</script>
+</body>
+</html>

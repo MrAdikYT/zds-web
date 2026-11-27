@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tahák: základy</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+.ov{text-decoration:overline}
+td{vertical-align:top}
+@media print{nav.crumbs{display:none}h2{break-after:avoid}table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="../lessons/0010-cvicny-test-1.html">Cvičný test 1</a> · <a href="../lessons/0011-cvicny-test-2.html">Cvičný test 2</a></nav>
+<header class="lesson">
+<div class="kicker">ZDS · reference</div>
+<h1>Tahák: základy</h1>
+<p class="lede">Booleova algebra, minimalizace, hradla, soustavy a celá čísla na jedné stránce.</p>
+</header>
+
+<h2>Booleova algebra <a class="side" href="../lessons/0004-booleova-algebra.html">(lekce)</a></h2>
+<table>
+<tr><td>prvky</td><td class="f">a + 0 = a, a·1 = a, a + 1 = 1, a·0 = 0</td></tr>
+<tr><td>komplement</td><td class="f">a + <span class="ov">a</span> = 1, a·<span class="ov">a</span> = 0, <span class="ov"><span class="ov">a</span></span> = a</td></tr>
+<tr><td>absorpce</td><td class="f">a + ab = a, a(a + b) = a, a + <span class="ov">a</span>b = a + b</td></tr>
+<tr><td>distributivita</td><td class="f">a(b + c) = ab + ac, a + bc = (a + b)(a + c)</td></tr>
+<tr><td>De Morgan</td><td class="f"><span class="ov">a + b</span> = <span class="ov">a</span>·<span class="ov">b</span>,  <span class="ov">a·b</span> = <span class="ov">a</span> + <span class="ov">b</span></td></tr>
+<tr><td>minterm m<sub>i</sub></td><td>součin, 1 → x, 0 → <span class="ov">x</span>; ÚNDF = Σm (kde f = 1)</td></tr>
+<tr><td>maxterm M<sub>i</sub></td><td>součet, 0 → x, 1 → <span class="ov">x</span>; ÚNKF = ΠM (kde f = 0)</td></tr>
+</table>
+
+<h2>Karnaughova mapa <a class="side" href="../lessons/0005-minimalizace.html">(lekce)</a></h2>
+<table>
+<tr><td>pořadí</td><td>Grayův kód 00, 01, 11, 10; okraje sousedí</td></tr>
+<tr><td>smyčky</td><td>1, 2, 4, 8, 16 buněk, co největší a co nejméně, smí se překrývat</td></tr>
+<tr><td>term</td><td>zůstanou proměnné stejné v celé smyčce; 2<sup>k</sup> buněk → o k proměnných méně</td></tr>
+<tr><td>X</td><td>smí se zahrnout, nemusí se pokrýt</td></tr>
+</table>
+
+<h2>Hradla a obvody <a class="side" href="../lessons/0006-hradla-kombinacni-obvody.html">(lekce)</a></h2>
+<table>
+<tr><td>výstupy pro 00, 01, 10, 11</td><td class="f">AND 0001, OR 0111, NAND 1110, NOR 1000, XOR 0110, XNOR 1001</td></tr>
+<tr><td>univerzální</td><td>NAND a NOR; NOT = NAND(a, a)</td></tr>
+<tr><td>poloviční sčítačka</td><td class="f">S = a ⊕ b, C = ab</td></tr>
+<tr><td>úplná sčítačka</td><td class="f">S = a ⊕ b ⊕ C<sub>in</sub>, C<sub>out</sub> = ab + C<sub>in</sub>(a ⊕ b)</td></tr>
+<tr><td>MUX 2<sup>n</sup>:1</td><td>n adresních vstupů, výstup = vstup s číslem adresy</td></tr>
+<tr><td>dekodér n → 2<sup>n</sup></td><td>aktivní jen výstup s číslem vstupu</td></tr>
+</table>
+
+<h2>Číselné soustavy <a class="side" href="../lessons/0007-ciselne-soustavy.html">(lekce)</a></h2>
+<table>
+<tr><td>do desítkové</td><td>součet číslice · základ<sup>pozice</sup></td></tr>
+<tr><td>z desítkové</td><td>celá část: děl, zbytky odspodu; desetinná: násob, celé části odshora</td></tr>
+<tr><td>2 ↔ 16 / 2 ↔ 8</td><td>po 4 / po 3 bitech od čárky</td></tr>
+<tr><td>BCD</td><td>každá desítková číslice na 4 bity</td></tr>
+</table>
+
+<h2>Celá čísla na n bitech <a class="side" href="../lessons/0008-reprezentace-integer.html">(lekce)</a></h2>
+<table>
+<tr><td>bez znaménka</td><td class="f">0 … 2<sup>n</sup> − 1</td></tr>
+<tr><td>přímý kód</td><td class="f">MSB znaménko + |x|; ±(2<sup>n−1</sup> − 1), dvě nuly</td></tr>
+<tr><td>jedničkový doplněk</td><td class="f">−x = negace bitů; ±(2<sup>n−1</sup> − 1), dvě nuly</td></tr>
+<tr><td>dvojkový doplněk</td><td class="f">−x = negace + 1 = 2<sup>n</sup> − x; −2<sup>n−1</sup> … 2<sup>n−1</sup> − 1</td></tr>
+<tr><td>posunutá</td><td class="f">kód = x + K (K zadané, typicky 2<sup>n−1</sup> nebo 2<sup>n−1</sup> − 1)</td></tr>
+<tr><td>rozšíření znaménka</td><td>zleva kopie MSB</td></tr>
+</table>
+
+<h2>Aritmetika <a class="side" href="../lessons/0009-aritmetika-integer.html">(lekce)</a></h2>
+<table>
+<tr><td>odčítání</td><td class="f">a − b = a + (dvojkový doplněk b)</td></tr>
+<tr><td>N, Z</td><td>MSB výsledku; výsledek = 0</td></tr>
+<tr><td>C</td><td>přenos z MSB, přetečení bez znaménka</td></tr>
+<tr><td>V</td><td>stejná znaménka sčítanců, opačné znaménko výsledku; přetečení se znaménkem</td></tr>
+<tr><td>posuvy</td><td>doleva ×2; logicky doprava ÷2 (nuly); aritmeticky doprava ÷2 dolů (kopie MSB)</td></tr>
+</table>
+</main>
+</body>
+</html>
