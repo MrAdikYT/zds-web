@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimalizace a Karnaughovy mapy</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0004-booleova-algebra.html">← Booleova algebra</a> · <a href="0006-hradla-kombinacni-obvody.html">Hradla →</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 2</div>
+<h1>Minimalizace a Karnaughovy mapy</h1>
+<p class="lede">Jak z funkce zadané mintermy dostat nejkratší součtový tvar (MNDF): Karnaughova mapa, smyčky a neurčené stavy.</p>
+</header>
+
+<h2>1. Proč minimalizovat</h2>
+<p>Kratší výraz = méně hradel. Cíl je <b>minimální normální disjunktivní forma</b> (MNDF): co nejméně termů, a při stejném počtu co nejméně literálů. Algebraicky to jde přes zákony (hlavně a·x + <span class="ov">a</span>·x = x), rychleji Karnaughovou mapou.</p>
+
+<h2>2. Karnaughova mapa</h2>
+<p>Mapa je pravdivostní tabulka přeskládaná tak, aby se <b>sousední buňky lišily v jedné proměnné</b>. Proto se řádky a sloupce číslují <b>Grayovým kódem</b> 00, 01, 11, 10. Malé číslo v buňce je číslo mintermu.</p>
+<div id="km1"></div>
+<p>Krajní sloupce i krajní řádky jsou také sousední (mapa se stáčí do válce). Rozložení proměnných se v materiálech liší, rozhodují čísla mintermů.</p>
+
+<h2>3. Postup</h2>
+<div class="box rule"><ol>
+<li>Zapiš jedničky (a X) do mapy.</li>
+<li>Pokryj všechny jedničky <b>smyčkami</b> o velikosti 1, 2, 4, 8 (obdélníky, i přes okraj).</li>
+<li>Smyčky dělej <b>co největší</b> a <b>co nejméně</b>. Překrývat se smí.</li>
+<li>Každá smyčka = jeden term: zůstanou proměnné, které jsou v celé smyčce stejné (1 → x, 0 → <span class="ov">x</span>).</li>
+<li>Smyčka 2<sup>k</sup> buněk odstraní k proměnných.</li>
+</ol></div>
+<p>Příklad pro mapu výše, f = Σm(0, 2, 5, 7, 8, 10, 13, 15): rohy 0, 2, 8, 10 dají <span class="ov">b</span><span class="ov">d</span>, prostřední čtverec 5, 7, 13, 15 dá bd. <b>f = <span class="ov">b</span><span class="ov">d</span> + bd</b>.</p>
+<p><b>Neurčené stavy</b> X (d, don't care): kombinace, které nenastanou. Do smyčky je zahrneš, jen když ji zvětší. Pokrýt je nemusíš.</p>
+<p>Minimální součinový tvar (MNKF) se dělá stejně, jen se smyčkují <b>nuly</b> a každá smyčka dá součet s negovanými hodnotami.</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Zjednoduš výraz</h3>
+<div id="d1"></div>
+<h3>Mapa 3 proměnných</h3>
+<div id="d2"></div>
+<h3>Mapa 4 proměnných</h3>
+<div id="d3"></div>
+<h3>Mapa s neurčenými stavy</h3>
+<div id="d4"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.min));
+document.getElementById('km1').innerHTML=LG.kmap([1,0,1,0, 0,1,0,1, 1,0,1,0, 0,1,0,1].map((v,i)=>[0,2,5,7,8,10,13,15].includes(i)?1:0),4);
+Drill.mount("d1",LG.simplify);
+Drill.mount("d2",LG.km(3,false));
+Drill.mount("d3",LG.km(4,false));
+Drill.mount("d4",LG.km(4,true));
+</script>
+</body>
+</html>

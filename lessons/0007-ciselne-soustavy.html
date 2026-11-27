@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Číselné soustavy</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0006-hradla-kombinacni-obvody.html">← Hradla</a> · <a href="0008-reprezentace-integer.html">Integer →</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 4</div>
+<h1>Číselné soustavy</h1>
+<p class="lede">Poziční soustavy, převody mezi desítkovou, dvojkovou, osmičkovou a šestnáctkovou soustavou, desetinná čísla a BCD.</p>
+</header>
+
+<h2>1. Poziční soustava</h2>
+<p>Číslo o základu z: každá číslice má váhu z<sup>pozice</sup>. <span class="fb">1011,01<sub>2</sub> = 1·2³ + 0·2² + 1·2¹ + 1·2⁰ + 0·2⁻¹ + 1·2⁻² = 11,25</span>. Šestnáctková soustava používá číslice 0–9 a A–F (10–15).</p>
+<table>
+<tr><th>dec</th><th>bin</th><th>hex</th><th>dec</th><th>bin</th><th>hex</th></tr>
+<tr><td>0</td><td>0000</td><td>0</td><td>8</td><td>1000</td><td>8</td></tr>
+<tr><td>1</td><td>0001</td><td>1</td><td>9</td><td>1001</td><td>9</td></tr>
+<tr><td>2</td><td>0010</td><td>2</td><td>10</td><td>1010</td><td>A</td></tr>
+<tr><td>3</td><td>0011</td><td>3</td><td>11</td><td>1011</td><td>B</td></tr>
+<tr><td>4</td><td>0100</td><td>4</td><td>12</td><td>1100</td><td>C</td></tr>
+<tr><td>5</td><td>0101</td><td>5</td><td>13</td><td>1101</td><td>D</td></tr>
+<tr><td>6</td><td>0110</td><td>6</td><td>14</td><td>1110</td><td>E</td></tr>
+<tr><td>7</td><td>0111</td><td>7</td><td>15</td><td>1111</td><td>F</td></tr>
+</table>
+
+<h2>2. Převody</h2>
+<ul>
+<li><b>z → 10</b>: rozepiš podle vah a sečti.</li>
+<li><b>10 → z, celá část</b>: opakovaně děl základem, <b>zbytky čti odspodu</b>.</li>
+<li><b>10 → z, desetinná část</b>: opakovaně násob základem, <b>celé části čti odshora</b>. Konečný rozvoj mají jen součty mocnin 1/2 (0,1<sub>10</sub> je ve dvojkové soustavě periodické).</li>
+<li><b>2 ↔ 16</b>: po čtveřicích bitů od čárky, <b>2 ↔ 8</b> po trojicích.</li>
+</ul>
+<pre class="calc">156 : 2 = 78 zb. 0
+ 78 : 2 = 39 zb. 0
+ 39 : 2 = 19 zb. 1
+ 19 : 2 =  9 zb. 1          156 = 1001 1100₂ = 9C₁₆ = 234₈
+  9 : 2 =  4 zb. 1
+  4 : 2 =  2 zb. 0
+  2 : 2 =  1 zb. 0
+  1 : 2 =  0 zb. 1  ↑ čti odspodu
+
+0,375 · 2 = 0,75 → 0
+0,75  · 2 = 1,5  → 1        0,375 = 0,011₂
+0,5   · 2 = 1,0  → 1  ↓ čti odshora</pre>
+
+<h2>3. BCD</h2>
+<p><b>BCD (8421)</b> kóduje každou desítkovou číslici zvlášť do 4 bitů: 93 → 1001 0011. Kombinace 1010–1111 se nepoužijí. Pozor, BCD není dvojková hodnota čísla (93 = 101 1101<sub>2</sub>).</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Z desítkové soustavy</h3>
+<div id="d1"></div>
+<h3>Do desítkové soustavy</h3>
+<div id="d2"></div>
+<h3>Šestnáctková ↔ dvojková</h3>
+<div id="d3"></div>
+<h3>Desetinné číslo do dvojkové</h3>
+<div id="d4"></div>
+<h3>Jiný základ</h3>
+<div id="d5"></div>
+<h3>BCD</h3>
+<div id="d6"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.soustavy));
+
+Drill.mount("d1",IN.fromDec);
+Drill.mount("d2",IN.toDec);
+Drill.mount("d3",IN.hexBin);
+Drill.mount("d4",IN.frac);
+Drill.mount("d5",IN.base);
+Drill.mount("d6",IN.bcd);
+</script>
+</body>
+</html>

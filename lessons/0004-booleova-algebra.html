@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booleova algebra a funkce</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0005-minimalizace.html">Minimalizace →</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 1</div>
+<h1>Booleova algebra a funkce</h1>
+<p class="lede">Hodnoty 0 a 1, operace NOT, AND, OR, zákony Booleovy algebry, pravdivostní tabulka a zápis funkce pomocí mintermů a maxtermů.</p>
+</header>
+
+<h2>1. Tři základní operace</h2>
+<table>
+<tr><th>operace</th><th>zápis</th><th>je 1, když…</th></tr>
+<tr><td>negace (NOT)</td><td class="f"><span class="ov">a</span>, a'</td><td>a = 0</td></tr>
+<tr><td>logický součin (AND)</td><td class="f">a · b, ab</td><td>obě jsou 1</td></tr>
+<tr><td>logický součet (OR)</td><td class="f">a + b</td><td>aspoň jedna je 1</td></tr>
+</table>
+<p>Priorita: negace, pak součin, nakonec součet. <span class="f">a + b·<span class="ov">c</span></span> = a + (b·c̄). Na tomto webu se negace v odpovědích píše apostrofem: <span class="f">a'</span> = <span class="ov">a</span>.</p>
+
+<h2>2. Zákony</h2>
+<div class="tw"><table>
+<tr><th>zákon</th><th>pro součet</th><th>pro součin</th></tr>
+<tr><td>neutrální prvek</td><td class="f">a + 0 = a</td><td class="f">a · 1 = a</td></tr>
+<tr><td>agresivní prvek</td><td class="f">a + 1 = 1</td><td class="f">a · 0 = 0</td></tr>
+<tr><td>idempotence</td><td class="f">a + a = a</td><td class="f">a · a = a</td></tr>
+<tr><td>komplementarita</td><td class="f">a + <span class="ov">a</span> = 1</td><td class="f">a · <span class="ov">a</span> = 0</td></tr>
+<tr><td>dvojí negace</td><td colspan="2" class="f"><span class="ov"><span class="ov">a</span></span> = a</td></tr>
+<tr><td>komutativní, asociativní</td><td class="f">a + b = b + a</td><td class="f">a(bc) = (ab)c</td></tr>
+<tr><td>distributivní</td><td class="f">a + bc = (a + b)(a + c)</td><td class="f">a(b + c) = ab + ac</td></tr>
+<tr><td>absorpce</td><td class="f">a + ab = a</td><td class="f">a(a + b) = a</td></tr>
+<tr><td>absorpce negace</td><td class="f">a + <span class="ov">a</span>b = a + b</td><td class="f">a(<span class="ov">a</span> + b) = ab</td></tr>
+<tr><td><b>De Morgan</b></td><td class="f"><span class="ov">a + b</span> = <span class="ov">a</span> · <span class="ov">b</span></td><td class="f"><span class="ov">a · b</span> = <span class="ov">a</span> + <span class="ov">b</span></td></tr>
+</table></div>
+<p>Každý zákon má <b>duální</b> verzi: zaměň + ↔ · a 0 ↔ 1.</p>
+<pre class="calc">Příklad zjednodušení:
+ab + a<span class="ov">b</span> + <span class="ov">a</span>b = a(b + <span class="ov">b</span>) + <span class="ov">a</span>b = a·1 + <span class="ov">a</span>b = a + <span class="ov">a</span>b = a + b</pre>
+
+<h2>3. Pravdivostní tabulka, mintermy a maxtermy</h2>
+<p>Funkce n proměnných má 2<sup>n</sup> řádků. Řádek se čísluje binárně podle vstupů, první proměnná je nejvyšší bit (abc = 101 → řádek 5).</p>
+<ul>
+<li><b>Minterm</b> m<sub>i</sub>: součin všech proměnných, který je 1 jen v řádku i. Bit 1 → proměnná, bit 0 → negace. m<sub>5</sub> = a<span class="ov">b</span>c.</li>
+<li><b>Maxterm</b> M<sub>i</sub>: součet, který je 0 jen v řádku i. Bit 0 → proměnná, bit 1 → negace. M<sub>5</sub> = <span class="ov">a</span> + b + <span class="ov">c</span>.</li>
+<li><b>ÚNDF</b> (úplná normální disjunktivní forma) = součet mintermů řádků, kde f = 1: f = Σm(…).</li>
+<li><b>ÚNKF</b> (konjunktivní) = součin maxtermů řádků, kde f = 0: f = ΠM(…).</li>
+</ul>
+<pre class="calc">a b c | f
+0 0 0 | 0      f = Σm(1, 2, 7) = <span class="ov">a</span><span class="ov">b</span>c + <span class="ov">a</span>b<span class="ov">c</span> + abc
+0 0 1 | 1        = ΠM(0, 3, 4, 5, 6)
+0 1 0 | 1
+0 1 1 | 0
+1 0 0 | 0
+1 0 1 | 0
+1 1 0 | 0
+1 1 1 | 1</pre>
+<p>Počet Booleových funkcí n proměnných je 2<sup>2<sup>n</sup></sup> (pro n = 2 je to 16).</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Dosaď do funkce</h3>
+<div id="d1"></div>
+<h3>Sloupec pravdivostní tabulky</h3>
+<div id="d2"></div>
+<h3>Mintermy a maxtermy z tabulky</h3>
+<div id="d3"></div>
+<h3>Výraz → Σm</h3>
+<div id="d4"></div>
+<h3>Úplná normální disjunktivní forma</h3>
+<div id="d5"></div>
+<h3>Negace podle De Morgana</h3>
+<div id="d6"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.bool));
+
+Drill.mount("d1",LG.eval);
+Drill.mount("d2",LG.column);
+Drill.mount("d3",LG.minterms);
+Drill.mount("d4",LG.fromExpr);
+Drill.mount("d5",LG.sopFromTable);
+Drill.mount("d6",LG.demorgan);
+</script>
+</body>
+</html>

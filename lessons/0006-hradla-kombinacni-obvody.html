@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hradla a kombinační obvody</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0005-minimalizace.html">← Minimalizace</a> · <a href="0007-ciselne-soustavy.html">Soustavy →</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 3</div>
+<h1>Hradla a kombinační obvody</h1>
+<p class="lede">Logická hradla, univerzální hradla NAND a NOR, sčítačky, multiplexor a dekodér.</p>
+</header>
+
+<h2>1. Hradla</h2>
+<div class="tw"><table>
+<tr><th>hradlo</th><th>funkce</th><th>00</th><th>01</th><th>10</th><th>11</th></tr>
+<tr><td>NOT</td><td class="f"><span class="ov">a</span></td><td colspan="4">0 → 1, 1 → 0</td></tr>
+<tr><td>AND</td><td class="f">a·b</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+<tr><td>OR</td><td class="f">a + b</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>NAND</td><td class="f"><span class="ov">a·b</span></td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>NOR</td><td class="f"><span class="ov">a + b</span></td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>XOR</td><td class="f">a ⊕ b = <span class="ov">a</span>b + a<span class="ov">b</span></td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>XNOR</td><td class="f"><span class="ov">a ⊕ b</span></td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+</table></div>
+<p>Ve schématech: AND má rovnou zadní stranu a kulatou přední, OR je prohnutý jako štít, XOR má navíc dvojitou čáru vzadu, kolečko na výstupu znamená negaci (NAND, NOR, XNOR). Podle normy IEC se kreslí obdélníky se značkou &amp;, ≥1, =1.</p>
+
+<h2>2. Univerzální hradla</h2>
+<p>Z <b>NAND</b> (stejně tak z NOR) se dá postavit jakákoli funkce:</p>
+<pre class="calc">NOT:  <span class="ov">a</span>   = NAND(a, a)
+AND:  a·b = NAND( NAND(a,b), NAND(a,b) )
+OR:   a + b = NAND( <span class="ov">a</span>, <span class="ov">b</span> )        (De Morgan)</pre>
+<p>MNDF se převede na NAND–NAND dvojitou negací: <span class="f">ab + cd = <span class="ov"><span class="ov">ab</span> · <span class="ov">cd</span></span></span>.</p>
+
+<h2>3. Kombinační obvody</h2>
+<p><b>Kombinační</b> obvod nemá paměť, výstup závisí jen na aktuálních vstupech. <b>Sekvenční</b> (klopné obvody, automaty) má paměť.</p>
+<ul>
+<li><b>Poloviční sčítačka</b>: S = a ⊕ b, C = a·b.</li>
+<li><b>Úplná sčítačka</b>: vstupy a, b, C<sub>in</sub>. S = a ⊕ b ⊕ C<sub>in</sub>, C<sub>out</sub> = ab + C<sub>in</sub>(a ⊕ b). Řetězením vznikne n-bitová sčítačka.</li>
+<li><b>Multiplexor</b> 2<sup>n</sup>:1 pustí na výstup ten datový vstup, jehož číslo je na n adresních vstupech.</li>
+<li><b>Demultiplexor</b> naopak rozvede jeden vstup na zvolený výstup.</li>
+<li><b>Dekodér</b> n → 2<sup>n</sup> aktivuje jediný výstup s číslem vstupní kombinace. Kodér dělá opak.</li>
+<li><b>Komparátor</b> porovná dvě čísla (=, &lt;, &gt;), jednobitová rovnost je XNOR.</li>
+</ul>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Jedno hradlo</h3>
+<div id="d1"></div>
+<h3>Obvod ze dvou hradel</h3>
+<div id="d2"></div>
+<h3>Úplná sčítačka</h3>
+<div id="d3"></div>
+<h3>Multiplexor</h3>
+<div id="d4"></div>
+<h3>Dekodér</h3>
+<div id="d5"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.hradla));
+
+Drill.mount("d1",LG.gate1);
+Drill.mount("d2",LG.gates);
+Drill.mount("d3",LG.adder);
+Drill.mount("d4",LG.mux);
+Drill.mount("d5",LG.decoder);
+</script>
+</body>
+</html>

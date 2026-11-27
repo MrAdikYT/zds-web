@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reprezentace celých čísel</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0007-ciselne-soustavy.html">← Soustavy</a> · <a href="0009-aritmetika-integer.html">Aritmetika →</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 5</div>
+<h1>Reprezentace celých čísel</h1>
+<p class="lede">Jak uložit záporné celé číslo do n bitů: přímý kód, jedničkový doplněk, dvojkový doplněk a posunutá reprezentace, rozsahy a rozšíření znaménka.</p>
+</header>
+
+<h2>1. Čtyři reprezentace</h2>
+<div class="tw"><table>
+<tr><th>reprezentace</th><th>záporné číslo −x</th><th>rozsah na n bitech</th><th>−5 na 8 b</th></tr>
+<tr><td>bez znaménka</td><td>nejde</td><td>0 … 2<sup>n</sup> − 1</td><td></td></tr>
+<tr><td>přímý kód</td><td>MSB = 1, zbytek |x|</td><td>±(2<sup>n−1</sup> − 1), dvě nuly</td><td class="f">1000 0101</td></tr>
+<tr><td>jedničkový doplněk</td><td>negace všech bitů</td><td>±(2<sup>n−1</sup> − 1), dvě nuly</td><td class="f">1111 1010</td></tr>
+<tr><td><b>dvojkový doplněk</b></td><td>negace + 1 = 2<sup>n</sup> − x</td><td>−2<sup>n−1</sup> … 2<sup>n−1</sup> − 1</td><td class="f">1111 1011</td></tr>
+<tr><td>posunutá (K)</td><td>kód = x + K</td><td>−K … 2<sup>n</sup> − 1 − K</td><td class="f">0111 1011 (K = 128)</td></tr>
+</table></div>
+<p>Kladná čísla jsou v přímém kódu i obou doplňcích stejná. Dvojkový doplněk má jen jednu nulu a sčítá se v něm stejně jako bez znaménka, proto ho používají všechny procesory. Posunutá reprezentace (K = 2<sup>n−1</sup>, nebo 2<sup>n−1</sup> − 1) se používá pro exponent v pohyblivé řádové čárce. V úloze je K vždy zadané.</p>
+
+<h2>2. Převod tam a zpět</h2>
+<pre class="calc">−37 do dvojkového doplňku (8 b):
+ 37 = 0010 0101
+neguj 1101 1010
+ + 1  1101 1011   (= 256 − 37 = 219)
+
+1101 1011 zpět: MSB = 1 → záporné, 219 − 256 = −37
+             nebo neguj a +1: 0010 0101 = 37 → −37</pre>
+<p>Rychlý trik: zprava opiš bity až po první jedničku včetně, zbytek neguj.</p>
+
+<h2>3. Rozšíření znaménka</h2>
+<p>Při převodu na víc bitů se zleva doplňují kopie znaménkového bitu: 8b 1111 1011 (−5) → 16b 1111 1111 1111 1011 = 0xFFFB. Kladné číslo dostane nuly.</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Zápis čísla ve čtyřech kódech</h3>
+<div id="d1"></div>
+<h3>Hodnota bitového vzoru</h3>
+<div id="d2"></div>
+<h3>Rozsahy</h3>
+<div id="d3"></div>
+<h3>Rozšíření znaménka</h3>
+<div id="d4"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.integer));
+
+Drill.mount("d1",IN.codes);
+Drill.mount("d2",IN.decode);
+Drill.mount("d3",IN.range);
+Drill.mount("d4",IN.ext);
+</script>
+</body>
+</html>

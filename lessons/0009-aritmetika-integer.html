@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aritmetika celých čísel</title>
+<link rel="stylesheet" href="../assets/course.css?v=7">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.ov{text-decoration:overline}
+.drill .ds b.f{white-space:normal}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0008-reprezentace-integer.html">← Integer</a> · <a href="../reference/zaklady.html">Tahák: základy</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · základy · téma 6</div>
+<h1>Aritmetika celých čísel</h1>
+<p class="lede">Sčítání a odčítání ve dvojkovém doplňku, příznaky N, Z, C, V, posuvy a násobení.</p>
+</header>
+
+<h2>1. Sčítání a odčítání</h2>
+<p>Ve dvojkovém doplňku se sčítá jako bez znaménka a přenos z nejvyššího bitu se zahodí. <b>Odčítání a − b = a + (−b)</b>, kde −b je dvojkový doplněk.</p>
+<pre class="calc">  0101 1010   (90)
++ 1110 1100   (−20)
+-----------
+1 0100 0110   → přenos se zahodí, výsledek 0100 0110 = 70</pre>
+
+<h2>2. Příznaky</h2>
+<table>
+<tr><th>příznak</th><th>je 1, když</th><th>význam</th></tr>
+<tr><td>N (negative)</td><td>MSB výsledku = 1</td><td>výsledek se znaménkem je záporný</td></tr>
+<tr><td>Z (zero)</td><td>výsledek = 0</td><td></td></tr>
+<tr><td>C (carry)</td><td>přenos z MSB při sčítání</td><td>přetečení čísel <b>bez znaménka</b></td></tr>
+<tr><td>V (overflow)</td><td>oba sčítance stejné znaménko, výsledek opačné</td><td>přetečení čísel <b>se znaménkem</b></td></tr>
+</table>
+<pre class="calc">0111 0000 (112) + 0010 0000 (32) = 1001 0000
+C = 0, ale V = 1: 144 se do −128 … 127 nevejde, vyšlo −112.</pre>
+<p>U odčítání se C v různých procesorech definuje různě (přenos, nebo výpůjčka), proto se v příkladech počítá jen u sčítání.</p>
+
+<h2>3. Posuvy a násobení</h2>
+<ul>
+<li><b>Logický posuv doleva</b> o k = násobení 2<sup>k</sup> (zprava nuly).</li>
+<li><b>Logický posuv doprava</b> = dělení 2<sup>k</sup> čísla bez znaménka (zleva nuly).</li>
+<li><b>Aritmetický posuv doprava</b> kopíruje znaménkový bit: dělení 2<sup>k</sup> se zaokrouhlením dolů (−7 >> 1 = −4).</li>
+<li><b>Násobení</b> bez znaménka = součet posunutých kopií násobence pro každou 1 v násobiteli. Výsledek n × m bitů má až n + m bitů.</li>
+</ul>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady</h2>
+<p class="side">Hodnoty se mění. Když něco nesedí, klikni na „Ukázat postup“.</p>
+<h3>Sčítání a odčítání s příznaky</h3>
+<div id="d1"></div>
+<h3>Posuvy</h3>
+<div id="d2"></div>
+<h3>Násobení</h3>
+<div id="d3"></div>
+</main>
+
+<script src="../assets/quiz.js?v=7"></script>
+<script src="../assets/drill.js?v=7"></script>
+<script src="../assets/logic.js?v=7"></script>
+<script src="../assets/ints.js?v=7"></script>
+<script src="../assets/zaklady.js?v=7"></script>
+<script>
+Quiz.mount("q1",ZQmix(ZQ.aritm));
+
+Drill.mount("d1",IN.add);
+Drill.mount("d2",IN.shift);
+Drill.mount("d3",IN.mul);
+</script>
+</body>
+</html>

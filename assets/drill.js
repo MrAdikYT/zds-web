@@ -59,7 +59,7 @@
     function count(){return `Správně ${good} z ${tries} příkladů. Hodnoty se pokaždé mění.`;}
     function check(){
       const ins=root.querySelectorAll('input');let all=true;
-      task.fields.forEach((f,i)=>{const ok=same(f.type,ins[i].value,f.ans);ins[i].classList.toggle('ok',ok);ins[i].classList.toggle('bad',!ok);if(!ok)all=false;});
+      task.fields.forEach((f,i)=>{const ok=f.check?f.check(ins[i].value):same(f.type,ins[i].value,f.ans);ins[i].classList.toggle('ok',ok);ins[i].classList.toggle('bad',!ok);if(!ok)all=false;});
       if(!checked){tries++;if(all)good++;checked=true;}
       root.querySelector('.dc').textContent=count();
       if(all)show(true,true);
