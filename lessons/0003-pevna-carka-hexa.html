@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pevná řádová čárka: hexa, součet a rozdíl</title>
+<link rel="stylesheet" href="../assets/course.css?v=6">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+table.res td,table.res th{font-family:var(--mono);white-space:nowrap}
+table.res td:first-child,table.res th:first-child{font-family:var(--sans)}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0002-pevna-carka-aritmetika.html">← Lekce 2: aritmetika</a> · <a href="../reference/pevna-carka.html">Tahák: pevná řádová čárka</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · pevná řádová čárka · lekce 3 · projekt</div>
+<h1>Qm.n v hexa: převod, součet a rozdíl</h1>
+<p class="lede">Typ úlohy z projektu: dvě reálná čísla zapsat ve formátu Qm.n (se znaménkem) jako 4 hexa číslice, spočítat součet a rozdíl a výsledky převést zpět na reálné číslo. Celé to jsou čtyři kroky s celými čísly.</p>
+</header>
+
+<h2>1. Postup</h2>
+<div class="box rule">
+<ol>
+<li><b>Převod do formátu:</b> číslo × 2<sup>n</sup> a <b>zaokrouhli na nejbližší celé</b> (ne useknout). Tím dostaneš celé číslo N.</li>
+<li><b>Hexa:</b> kladné N převeď do šestnáctkové soustavy a doplň nulami na 4 číslice. Záporné N zapiš jako <b>16bitový dvojkový doplněk</b>: 65 536 + N (= 10000<sub>16</sub> + N), tedy začíná F.</li>
+<li><b>Součet a rozdíl</b> počítej s celými čísly N<sub>1</sub> + N<sub>2</sub> a N<sub>1</sub> − N<sub>2</sub>, ne se zaokrouhlenými reálnými čísly. Výsledek převeď do hexa stejně jako v kroku 2.</li>
+<li><b>Zpět na reálné:</b> výsledek / 2<sup>n</sup>, zaokrouhli na 2 desetinná místa a napiš s <b>tečkou</b>.</li>
+</ol>
+</div>
+<p>m (počet celých bitů) určuje jen rozsah: výsledek musí být v intervalu ⟨−2<sup>m</sup>; 2<sup>m</sup>). Do výpočtu ho nepotřebuješ. Hexa se vždy píše na 4 číslice, i když má formát méně než 16 bitů (Q3.7 má 11 bitů, záporné číslo se doplní jedničkami, proto FFBB).</p>
+
+<h2>2. Vyřešený příklad: Q8.6</h2>
+<pre class="calc">2^6 = 64
+
+21,08  · 64 =  1 349,12  →  1 349           = 0x0545
+−57,79 · 64 = −3 698,56  → −3 699  → 65 536 − 3 699 = 61 837 = 0xF18D
+
+součet:  1 349 + (−3 699) = −2 350  → 65 536 − 2 350 = 63 186 = 0xF6D2
+rozdíl:  1 349 − (−3 699) =  5 048                    = 0x13B8
+
+součet zpět: −2 350 / 64 = −36,71875  →  -36.72
+rozdíl zpět:  5 048 / 64 =  78,875    →   78.88</pre>
+<div class="box trap"><b>Pozor na zaokrouhlení.</b> −57,79 · 64 = −3 698,56 se zaokrouhlí na −3 699, ne na −3 698. A součet spočítaný z reálných čísel (21,08 − 57,79 = −36,71) by dal jiný výsledek než správné −36.72: počítá se vždy z celých čísel N.</div>
+
+<h3>Převod celého čísla do hexa</h3>
+<p>Děl 16 a zbytky čti odspodu, nebo použij kalkulačku v režimu Programmer (Windows: Kalkulačka → Programátorská, WORD = 16 bitů; záporné číslo ukáže rovnou jako FFxx). Číslice 10–15 jsou A–F.</p>
+<pre class="calc">5 048 = 19·256 + 184 = 0x13·256 + 0xB8  →  13B8</pre>
+
+<h2>3. Řešení zadaných úloh</h2>
+<div class="tw"><table class="res">
+<tr><th>formát</th><th>čísla</th><th>N<sub>1</sub> / N<sub>2</sub></th><th>1.</th><th>2.</th><th>3. součet</th><th>4. rozdíl</th><th>5.</th><th>6.</th></tr>
+<tr><td>Q3.7</td><td>1,26; −0,54</td><td>161 / −69</td><td>00A1</td><td>FFBB</td><td>005C</td><td>00E6</td><td>0.72</td><td>1.80</td></tr>
+<tr><td>Q8.6</td><td>21,08; −57,79</td><td>1349 / −3699</td><td>0545</td><td>F18D</td><td>F6D2</td><td>13B8</td><td>-36.72</td><td>78.88</td></tr>
+<tr><td>Q3.11</td><td>0,74; −0,4</td><td>1516 / −819</td><td>05EC</td><td>FCCD</td><td>02B9</td><td>091F</td><td>0.34</td><td>1.14</td></tr>
+<tr><td>Q7.8</td><td>−25,65; 8,6</td><td>−6566 / 2202</td><td>E65A</td><td>089A</td><td>EEF4</td><td>DDC0</td><td>-17.05</td><td>-34.25</td></tr>
+<tr><td>Q10.5</td><td>−97,69; −130,39</td><td>−3126 / −4172</td><td>F3CA</td><td>EFB4</td><td>E37E</td><td>0416</td><td>-228.06</td><td>32.69</td></tr>
+</table></div>
+<p class="side">Rozdíl je vždy první číslo minus druhé. U Q10.5: −3 126 − (−4 172) = 1 046 = 0416, 1 046 / 32 = 32,6875 → 32.69.</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: úloha jako v projektu</h2>
+<p>Pokaždé jiný formát a jiná čísla. Hexa piš na 4 číslice (velikost písmen je jedno), reálná čísla s tečkou na 2 desetinná místa.</p>
+<div id="d1"></div>
+<h3>Jen převod do hexa</h3>
+<div id="d2"></div>
+</main>
+
+<script src="../assets/quiz.js?v=6"></script>
+<script src="../assets/drill.js?v=6"></script>
+<script>
+Quiz.mount("q1",[
+ {q:"Číslo 1,26 v Q3.7: 1,26 · 128 = 161,28. Jaké celé číslo zapíšeš?", a:["161","162","160"], ok:0, why:"Zaokrouhluje se na nejbližší celé: 161,28 → 161."},
+ {q:"Jak zapíšeš −69 jako 4 hexa číslice?", a:["8045","FFBB","00BB"], ok:1, why:"65 536 − 69 = 65 467 = 0xFFBB (16bitový dvojkový doplněk)."},
+ {q:"Součet v Qm.n počítáš:", a:["z celých čísel N₁ + N₂","ze zaokrouhlených reálných čísel","z hexa po číslicích bez přenosu"], ok:0, why:"Oba operandy jsou už celá čísla ve stejném formátu, sečteš je a máš výsledek ve stejném formátu."},
+ {q:"V Q8.6 vyšel součet −2 350. Reálná hodnota na 2 místa je:", a:["-36.71","-36.72","-36.70"], ok:1, why:"−2 350 / 64 = −36,71875 → −36.72."},
+ {q:"Hexa 13B8 v Q8.6 má reálnou hodnotu:", a:["50.48","78.88","19.18"], ok:1, why:"0x13B8 = 5 048, 5 048 / 64 = 78,875 → 78.88."},
+ {q:"Proč má −0,54 v Q3.7 (11 bitů) hexa FFBB, a ne 7BB?", a:["zadání chce vždy 4 hexa číslice a záporné se doplní jedničkami","protože Q3.7 má 16 bitů","protože se znaménko zapisuje zvlášť"], ok:0, why:"Rozšíření znaménka: 11bitové 111 1011 1011 → 16bitové 1111 1111 1011 1011 = FFBB."}
+]);
+
+const fmts=[[3,7],[8,6],[3,11],[7,8],[10,5],[4,11],[5,10],[6,9],[2,13],[9,6],[11,4],[12,3],[4,8],[6,7]];
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const hex=N=>(((N%65536)+65536)%65536).toString(16).toUpperCase().padStart(4,'0');
+const r2=x=>Math.sign(x)*Math.round(Math.abs(x)*100)/100;
+const toN=(x,n)=>Math.sign(x)*Math.round(Math.abs(x)*Math.pow(2,n));
+const cz=x=>String(x).replace('.',',');
+const half=x=>Math.abs((Math.abs(x)*100)%1-0.5)<1e-9;
+const dt=x=>{const v=r2(x);return v.toFixed(2);};
+function num2(lim,n){let k,x;do{k=R(1,Math.floor(lim*100));if(Math.random()<.5)k=-k;x=k/100;}while(Math.abs((Math.abs(x)*Math.pow(2,n))%1-0.5)<1e-9);return x;}
+function task(){
+  let m,n,a,b,A,Bn,lim;
+  do{[m,n]=fmts[R(0,fmts.length-1)];lim=Math.pow(2,m)*0.45;a=num2(lim,n);b=num2(lim,n);A=toN(a,n);Bn=toN(b,n);}
+  while(a===b||Math.abs(A+Bn)>=Math.pow(2,m+n)||Math.abs(A-Bn)>=Math.pow(2,m+n)||half((A+Bn)/2**n)||half((A-Bn)/2**n));
+  return {m,n,a,b,A,B:Bn,S:A+Bn,D:A-Bn,p:Math.pow(2,n)};
+}
+const neg=N=>N<0?` → 65 536 − ${-N} = ${65536+N}`:'';
+Drill.mount("d1",()=>{
+  const t=task(),F=`Q${t.m}.${t.n}`;
+  return {q:`Formát <b>${F}</b> (signed), čísla <b>${cz(t.a)}</b> a <b>${cz(t.b)}</b>.`,
+    fields:[{label:`1. ${cz(t.a)} hexa:`,type:"text",ans:hex(t.A)},{label:`2. ${cz(t.b)} hexa:`,type:"text",ans:hex(t.B)},
+      {label:"3. součet hexa:",type:"text",ans:hex(t.S)},{label:"4. rozdíl hexa:",type:"text",ans:hex(t.D)},
+      {label:"5. součet reálně:",type:"num",ans:r2(t.S/t.p),show:dt(t.S/t.p)},{label:"6. rozdíl reálně:",type:"num",ans:r2(t.D/t.p),show:dt(t.D/t.p)}],
+    sol:`2<sup>${t.n}</sup> = ${t.p}.<br>${cz(t.a)} · ${t.p} = ${cz(Math.round(t.a*t.p*1e6)/1e6)} → ${t.A}${neg(t.A)} = <b>${hex(t.A)}</b><br>${cz(t.b)} · ${t.p} = ${cz(Math.round(t.b*t.p*1e6)/1e6)} → ${t.B}${neg(t.B)} = <b>${hex(t.B)}</b><br>`+
+      `součet ${t.A} + (${t.B}) = ${t.S}${neg(t.S)} = <b>${hex(t.S)}</b>, ${t.S} / ${t.p} = ${cz(t.S/t.p)} → <b>${dt(t.S/t.p)}</b><br>rozdíl ${t.A} − (${t.B}) = ${t.D}${neg(t.D)} = <b>${hex(t.D)}</b>, ${t.D} / ${t.p} = ${cz(t.D/t.p)} → <b>${dt(t.D/t.p)}</b>`};
+});
+Drill.mount("d2",()=>{
+  const t=task(),F=`Q${t.m}.${t.n}`;
+  return {q:`Zapiš <b>${cz(t.a)}</b> ve formátu <b>${F}</b> jako 4 hexa číslice.`,
+    fields:[{label:"hexa:",type:"text",ans:hex(t.A)}],
+    sol:`${cz(t.a)} · ${t.p} = ${cz(Math.round(t.a*t.p*1e6)/1e6)} → ${t.A}${neg(t.A)} = <b>${hex(t.A)}</b>.`};
+});
+</script>
+</body>
+</html>
