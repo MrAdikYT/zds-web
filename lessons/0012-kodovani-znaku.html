@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kódování znaků</title>
+<link rel="stylesheet" href="../assets/course.css?v=8">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.drill .ds b.f{white-space:normal}
+td.m,th.m{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0013-pohybliva-carka.html">Pohyblivá čárka →</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · znaky · test 4</div>
+<h1>Kódování znaků</h1>
+<p class="lede">ASCII, kódové stránky, Unicode a jeho zápis do bajtů: UTF-8, UTF-16, UTF-32, pořadí bajtů a BOM.</p>
+</header>
+
+<h2>1. Znak je jen číslo</h2>
+<p>Počítač umí uložit jen čísla. Aby uložil písmeno, potřebuje <b>tabulku</b>, která každému znaku přiřadí číslo. Tomu číslu se říká <b>kód</b> neboli <b>kódová pozice</b>. Například v tabulce ASCII má písmeno A číslo 65 (hexa 41).</p>
+<p>Jedna věc je <b>jaké číslo</b> znak má (znaková sada: ASCII, Unicode). Druhá věc je, <b>jak se to číslo zapíše do bajtů</b> (kódování: UTF-8, UTF-16, UTF-32). U ASCII je to totéž, u Unicode ne.</p>
+
+<h2>2. ASCII</h2>
+<p>ASCII (1963) má <b>7 bitů = 128 pozic</b> (0 až 7F). Stačí si pamatovat bloky:</p>
+<table>
+<tr><th>hexa</th><th>co tam je</th></tr>
+<tr><td class="m">00 – 1F</td><td>řídicí znaky, netisknou se: LF 0A (nový řádek), CR 0D (návrat vozíku), ESC 1B</td></tr>
+<tr><td class="m">20</td><td>mezera</td></tr>
+<tr><td class="m">30 – 39</td><td>číslice 0 až 9 (číslice n = 30 + n)</td></tr>
+<tr><td class="m">41 – 5A</td><td>velká písmena A až Z</td></tr>
+<tr><td class="m">61 – 7A</td><td>malá písmena a až z (malé = velké + 20)</td></tr>
+<tr><td class="m">7F</td><td>DEL, řídicí znak</td></tr>
+</table>
+<p>Zbytek jsou interpunkce a symboly. Příklad: „Ab1“ = 41 62 31.</p>
+
+<h2>3. Kódové stránky</h2>
+<p>Osmý bit dal dalších 128 pozic (80 až FF) pro národní znaky. Každý výrobce je ale obsadil jinak: <b>CP 437</b> (původní IBM PC), <b>CP 852</b> (Latin 2 v DOSu), <b>Windows-1250</b>, <b>ISO 8859-2</b>. Stejný bajt tak v jiné stránce znamená jiný znak. Proto se české texty dřív „rozsypaly“ na nesmyslné znaky.</p>
+
+<h2>4. Unicode</h2>
+<p>Unicode dává <b>každému znaku na světě jedno číslo</b>. Zapisuje se <b>U+</b> a hexa číslo, např. U+0159 = ř. Pro každý znak definuje kódovou pozici, základní glyf a jméno (LATIN SMALL LETTER R WITH CARON).</p>
+<ul>
+<li>Rozsah <b>0 až 10FFFF</b> = 17 <b>rovin</b> po 65 536 pozicích = 1 114 112 pozic (21 bitů).</li>
+<li>Rovina 0, <b>BMP</b> (0000 – FFFF): běžné abecedy. Prvních 128 pozic je ASCII.</li>
+<li>Rovina 1, SMP: emoji, hieroglyfy, starší písma. Rovina 2 SIP: další čínské znaky. Rovina 14 SSP: speciální. Roviny 15 a 16: soukromé použití.</li>
+</ul>
+
+<h2>5. UTF-8</h2>
+<p>Zapisuje znak do <b>1 až 4 bajtů</b>. Kolik bajtů, určí velikost kódové pozice. Bity kódové pozice se nasypou zprava do míst x:</p>
+<table>
+<tr><th>rozsah</th><th>bajty</th><th class="m">šablona</th></tr>
+<tr><td class="m">0 – 7F</td><td>1</td><td class="m">0xxxxxxx</td></tr>
+<tr><td class="m">80 – 7FF</td><td>2</td><td class="m">110xxxxx 10xxxxxx</td></tr>
+<tr><td class="m">800 – FFFF</td><td>3</td><td class="m">1110xxxx 10xxxxxx 10xxxxxx</td></tr>
+<tr><td class="m">10000 – 10FFFF</td><td>4</td><td class="m">11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</td></tr>
+</table>
+<p>První bajt má na začátku tolik jedniček, kolik je bajtů celkem. Každý další bajt začíná <b>10</b>. Znaky 0 až 7F jsou stejné jako v ASCII.</p>
+<pre class="calc">U+0159 (ř): 159 je mezi 80 a 7FF → 2 bajty, 11 bitů x
+159 = 001 0101 1001 → rozděl 5 + 6: 00101 | 011001
+110 00101 = C5,  10 011001 = 99   →  C5 99
+
+U+20AC (€): 3 bajty, 16 bitů: 0010 | 000010 | 101100
+1110 0010 = E2,  10 000010 = 82,  10 101100 = AC   →  E2 82 AC</pre>
+<p><b>Zpátky</b>: podle prvního bajtu poznáš délku, smaž prefixy (110, 1110, 11110 a u ostatních 10), zbylé bity spoj a převeď na hexa.</p>
+<div class="box rule"><p>Na papír si vždy napiš šablonu a bity doplňuj <b>zprava</b>. Chyba nejčastěji vznikne, když bity doplňuješ zleva.</p></div>
+
+<h2>6. UTF-16</h2>
+<p>Pracuje se <b>slovy po 16 bitech</b>.</p>
+<ul>
+<li>Znak z BMP (do FFFF) = <b>jedno slovo</b>, rovnou kódová pozice. U+221E → 221E.</li>
+<li>Znak nad FFFF = <b>náhradní pár</b> (surrogate pair), dvě slova.</li>
+</ul>
+<pre class="calc">U+1F600:
+1. odečti 10000:            F600 = 0000 1111 0110 0000 0000  (20 bitů)
+2. horních 10 bitů:         00 0011 1101 = 03D → D800 + 03D = D83D
+3. dolních 10 bitů:         10 0000 0000 = 200 → DC00 + 200 = DE00
+výsledek: D83D DE00</pre>
+<p>Vedoucí slovo je vždy v rozsahu D800 až DBFF, koncové DC00 až DFFF. <b>Zpátky</b>: odečti D800 a DC00, spoj 10 + 10 bitů a přičti 10000.</p>
+
+<h2>7. Pořadí bajtů (endianita) a BOM</h2>
+<p>Slovo 221E má dva bajty: 22 a 1E. <b>Big endian (BE)</b> uloží nejdřív vyšší bajt: 22 1E. <b>Little endian (LE)</b> nejdřív nižší: 1E 22. LE používá Intel a Windows, BE síť, Java, PNG.</p>
+<p>V LMS se LE zapisuje jako slova s prohozenými bajty. Zadání <b>0x3CD8 0x80DF</b> v UTF-16LE tedy znamená slova D83C DF80. U UTF-32LE se otočí celé pořadí čtyř bajtů.</p>
+<p><b>BOM</b> (U+FEFF) na začátku souboru říká, které pořadí soubor používá:</p>
+<table>
+<tr><th>kódování</th><th class="m">BOM</th></tr>
+<tr><td>UTF-8</td><td class="m">EF BB BF</td></tr>
+<tr><td>UTF-16 BE / LE</td><td class="m">FE FF / FF FE</td></tr>
+<tr><td>UTF-32 BE / LE</td><td class="m">00 00 FE FF / FF FE 00 00</td></tr>
+</table>
+
+<h2>8. UTF-32</h2>
+<p>Každý znak má <b>4 bajty</b>: kódová pozice doplněná nulami zleva. U+1F600 → <b>0001F600</b> (BE). V LE se pořadí bajtů otočí: 00 F6 01 00 → <b>00F60100</b>. Jednoduché, ale zabere hodně místa.</p>
+
+<h2>9. Glyfy a písma</h2>
+<ul>
+<li><b>Glyf</b> = jak znak vypadá. Jeden znak může mít víc glyfů (a, <i>a</i>).</li>
+<li><b>Font</b> = soubor, který glyfy definuje. <b>Písmo</b> (script) = soustava znaků, např. latinka, azbuka.</li>
+<li><b>Rastrové</b> písmo = matice pixelů, při zvětšení zubaté. <b>Vektorové</b> = obrysy z křivek, zvětší se bez ztráty. <b>Čárové</b> = jen čáry (plotry).</li>
+</ul>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: nekonečné příklady jako v LMS</h2>
+<p class="side">Hodnoty se mění. Počítej na papír, pak klikni na „Zkontrolovat“. Mezery a 0x v odpovědi nevadí.</p>
+<h3>UTF-8: jeden bajt</h3>
+<div id="d1"></div>
+<h3>UTF-8: celý znak</h3>
+<div id="d2"></div>
+<h3>UTF-8 zpět na U+</h3>
+<div id="d3"></div>
+<h3>UTF-16 (BE i LE)</h3>
+<div id="d4"></div>
+<h3>UTF-16 zpět na U+</h3>
+<div id="d5"></div>
+<h3>UTF-32</h3>
+<div id="d6"></div>
+
+</main>
+
+<script src="../assets/quiz.js?v=8"></script>
+<script src="../assets/drill.js?v=8"></script>
+<script src="../assets/zaklady.js?v=8"></script>
+<script src="../assets/fp.js?v=8"></script>
+<script src="../assets/fpq.js?v=8"></script>
+<script>
+Quiz.mount("q1",ZQmix(FPQ.znaky,12));
+Drill.mount("d1",ZN.utf8byte);
+Drill.mount("d2",ZN.utf8all);
+Drill.mount("d3",ZN.utf8dec);
+Drill.mount("d4",ZN.utf16);
+Drill.mount("d5",ZN.utf16dec);
+Drill.mount("d6",ZN.utf32);
+</script>
+</body>
+</html>

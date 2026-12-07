@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pohyblivá řádová čárka: binární formáty</title>
+<link rel="stylesheet" href="../assets/course.css?v=8">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.drill .ds b.f{white-space:normal}
+td.m,th.m{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0012-kodovani-znaku.html">← Znaky</a> · <a href="0014-dekadicka-carka.html">Dekadické formáty →</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · pohyblivá čárka · test 5</div>
+<h1>Pohyblivá řádová čárka: binární formáty</h1>
+<p class="lede">IEEE 754: vědecký zápis, pole s, E, T, převody do binary16/32/64 a zpět, zvláštní hodnoty, denormalizovaná čísla, zaokrouhlení.</p>
+</header>
+
+<h2>1. Proč pohyblivá čárka</h2>
+<p>V pevné čárce má číslo pevný počet míst před čárkou a za ní. Velká i hodně malá čísla se tam nevejdou. Pohyblivá čárka ukládá číslo jako ve fyzice <b>vědecký zápis</b>: 6,02 · 10<sup>23</sup>. Jen dvojkově:</p>
+<pre class="calc">x = (−1)^s × 2^e × m        m = 1,xxxx (normalizovaný significand)
+příklad: 7 = 111₂ = 1,11 × 2²   → s = 0, e = 2, m = 1,11</pre>
+<p>Čárku posuneš za první jedničku. Posun o k míst <b>doleva</b> dá e = +k, posun <b>doprava</b> e = −k. Příklad: 0,265625 = 0,010001₂ = 1,0001 × 2<sup>−2</sup>.</p>
+
+<h2>2. Formát v paměti (IEEE 754)</h2>
+<p>Slovo má tři pole: <b>s</b> (znaménko, 1 bit), <b>E</b> (exponent v posunutí), <b>T</b> (bity significandu <b>za čárkou</b>).</p>
+<ul>
+<li><b>Skrytá jednička</b>: normalizované m začíná vždy 1, proto se neukládá. Do T jdou jen bity za čárkou.</li>
+<li><b>Exponent v posunutí</b>: E = e + bias. Tak není potřeba znaménko exponentu.</li>
+</ul>
+<table>
+<tr><th>formát</th><th>s</th><th>E (w)</th><th>T (t)</th><th>bias</th><th>e<sub>min</sub> … e<sub>max</sub></th><th>p</th></tr>
+<tr><td>binary16</td><td>1</td><td>5</td><td>10</td><td>15</td><td>−14 … 15</td><td>11</td></tr>
+<tr><td>binary32</td><td>1</td><td>8</td><td>23</td><td>127</td><td>−126 … 127</td><td>24</td></tr>
+<tr><td>binary64</td><td>1</td><td>11</td><td>52</td><td>1023</td><td>−1022 … 1023</td><td>53</td></tr>
+<tr><td>binary128</td><td>1</td><td>15</td><td>112</td><td>16383</td><td>−16382 … 16383</td><td>113</td></tr>
+</table>
+<p>bias = 2<sup>w−1</sup> − 1, e<sub>min</sub> = 1 − e<sub>max</sub>, přesnost p = t + 1 (kvůli skryté jedničce). binary16 a decimal32 jsou jen <b>výměnné</b> formáty, ostatní i základní pro aritmetiku.</p>
+
+<h2>3. Převod desítkového čísla do binary16</h2>
+<pre class="calc">138,625 → binary16
+1. dvojkově: 138 = 1000 1010, 0,625 = 0,101  → 1000 1010,101
+2. normalizuj: 1,000 1010 101 × 2⁷             → e = 7
+3. E = 7 + 15 = 22 = 10110
+4. T = 0001010101 (bity za čárkou, doplnit nulami do 10)
+5. 0 10110 0001010101 → 0101 1000 0101 0101 = 5855 (hexa)
+   v binary32: E = 7 + 127 = 134 = 1000 0110 → 430A A000</pre>
+<p><b>Zpátky</b> (C980 v binary16): 1 10010 0110000000 → s = 1, E = 18, e = 3, m = 1,011 → −1,011 × 2³ = −1011₂ = <b>−11</b>.</p>
+<p>Pokud je T = 0, je m = 1,0 a hodnota je čistě mocnina dvou: e = E − bias. binary64 C070 0000 0000 0000: 1 10000000111 → E = 1031, e = 8 → <b>−256</b>.</p>
+
+<h2>4. Zvláštní hodnoty</h2>
+<table>
+<tr><th>E</th><th>T</th><th>význam</th><th>binary16</th></tr>
+<tr><td>0</td><td>0</td><td>±0 (dvě nuly)</td><td class="m">0000, 8000</td></tr>
+<tr><td>0</td><td>≠ 0</td><td>denormalizované číslo: 0,T × 2<sup>e<sub>min</sub></sup></td><td class="m">0001 … 03FF</td></tr>
+<tr><td>1 … max−1</td><td>cokoli</td><td>normalizované číslo: 1,T × 2<sup>E−bias</sup></td><td class="m">0400 … 7BFF</td></tr>
+<tr><td>samé 1</td><td>0</td><td>±∞</td><td class="m">7C00, FC00</td></tr>
+<tr><td>samé 1</td><td>≠ 0</td><td>NaN (není číslo)</td><td class="m">např. 7E00</td></tr>
+</table>
+<p>∞ vznikne např. dělením 1/0 nebo přetečením. NaN vznikne z neurčitých výrazů: 0/0, ∞ − ∞, 0 × ∞, √−1.</p>
+
+<h2>5. Denormalizovaná čísla</h2>
+<p>Když je e menší než e<sub>min</sub> (u binary16 −14), číslo se nedá normalizovat. Uloží se s <b>E = 0</b> a <b>bez skryté jedničky</b>: hodnota = 0,T × 2<sup>e<sub>min</sub></sup>. To LMS zkouší se zadáním e = −15.</p>
+<pre class="calc">(−1)¹ × 2⁻¹⁵ × 1,010111001 → binary16
+e = −15 < −14 → denormalizované
+posuň čárku o 1 doleva, aby exponent byl −14:  0,1010111001 × 2⁻¹⁴
+T = 1010111001, E = 00000
+1 00000 1010111001 → 1000 0010 1011 1001 = 82B9</pre>
+
+<h2>6. Rozsahy</h2>
+<table>
+<tr><th></th><th>binary16</th><th>binary32</th></tr>
+<tr><td>největší číslo</td><td>(2 − 2<sup>−10</sup>) × 2<sup>15</sup> = 65 504</td><td>≈ 3,4 · 10<sup>38</sup></td></tr>
+<tr><td>nejmenší normalizované</td><td>2<sup>−14</sup> ≈ 6,1 · 10<sup>−5</sup></td><td>2<sup>−126</sup> ≈ 1,18 · 10<sup>−38</sup></td></tr>
+<tr><td>nejmenší denormalizované</td><td>2<sup>−24</sup> ≈ 6 · 10<sup>−8</sup></td><td>2<sup>−149</sup> ≈ 1,4 · 10<sup>−45</sup></td></tr>
+</table>
+
+<h2>7. Zaokrouhlení a ulp</h2>
+<p>Hodně čísel se do T nevejde přesně (0,1 je dvojkově periodické). Pak se zaokrouhlí. <b>ulp</b> (unit in the last place) je hodnota posledního bitu T, tedy vzdálenost k sousednímu číslu.</p>
+<ul>
+<li>Výchozí režim: <b>k nejbližšímu, při shodě k sudému</b> (výsledný poslední bit 0).</li>
+<li>Další režimy: k nule (useknutí), k +∞, k −∞.</li>
+<li>Rozhoduje první odříznutý bit (<b>guard</b>) a jestli je za ním ještě nějaká jednička (<b>round</b>, <b>sticky</b>): guard 0 → dolů; guard 1 a za ním něco → nahoru; guard 1 a za ním nuly → shoda, k sudému.</li>
+</ul>
+<pre class="calc">0,1 → binary16:  0,1 = 1,1001100110 | 011001… × 2⁻⁴
+guard = 0 → usekni.  E = 11 = 01011
+0 01011 1001100110 = 2E66</pre>
+<p>Standard IEEE 754 definuje formáty, zaokrouhlování, operace a výjimky. <b>Neřeší endianitu</b>: pořadí bajtů v paměti určuje procesor.</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+<h2>Procvičování: typy úloh ze sebetestu 09.01</h2>
+<p class="side">Hodnoty se mění. Desetinná čárka i tečka projdou, hexa piš bez mezer nebo s nimi.</p>
+<h3>Vědecký zápis: s, e, m</h3>
+<div id="d1"></div>
+<h3>Ze tvaru (−1)<sup>s</sup> × 2<sup>e</sup> × m do binary16 (i denormalizovaná)</h3>
+<div id="d2"></div>
+<h3>Desítkové číslo do binary16</h3>
+<div id="d3"></div>
+<h3>binary16 na desítkové číslo</h3>
+<div id="d4"></div>
+<h3>binary32 s T = 0: exponent</h3>
+<div id="d5"></div>
+<h3>binary64 hexa na desítkové číslo</h3>
+<div id="d6"></div>
+<h3>Desítkové číslo do binary32</h3>
+<div id="d7"></div>
+
+</main>
+
+<script src="../assets/quiz.js?v=8"></script>
+<script src="../assets/drill.js?v=8"></script>
+<script src="../assets/zaklady.js?v=8"></script>
+<script src="../assets/fp.js?v=8"></script>
+<script src="../assets/fpq.js?v=8"></script>
+<script>
+Quiz.mount("q1",ZQmix(FPQ.binary,12));
+Drill.mount("d1",FP.sci);
+Drill.mount("d2",FP.sciToB16);
+Drill.mount("d3",FP.toB16);
+Drill.mount("d4",FP.fromB16);
+Drill.mount("d5",FP.b32pow);
+Drill.mount("d6",FP.b64hex);
+Drill.mount("d7",FP.toB32);
+</script>
+</body>
+</html>

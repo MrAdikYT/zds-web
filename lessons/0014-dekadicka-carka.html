@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dekadická pohyblivá čárka, výjimky a zaokrouhlení</title>
+<link rel="stylesheet" href="../assets/course.css?v=8">
+<style>
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;line-height:1.6;overflow-x:auto}
+.drill .ds b.f{white-space:normal}
+td.m,th.m{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="0013-pohybliva-carka.html">← Binární formáty</a> · <a href="0015-cvicny-test-5.html">Cvičný test 5 →</a></nav>
+
+<header class="lesson">
+<div class="kicker">ZDS · pohyblivá čárka · test 5</div>
+<h1>Dekadická pohyblivá čárka, výjimky a zaokrouhlení</h1>
+<p class="lede">decimal32/64/128, pole G a T, declety a DPD, NaN a nekonečno, výjimky IEEE 754 a zaokrouhlovací režimy.</p>
+</header>
+
+<h2>1. Proč desítková pohyblivá čárka</h2>
+<p>Binárně se 0,1 nedá uložit přesně. V bance nebo v účetnictví to vadí, tam se počítá v desítkové soustavě. IEEE 754-2008 proto má i <b>decimální formáty</b>: decimal32, decimal64, decimal128.</p>
+
+<h2>2. Hodnota čísla</h2>
+<pre class="calc">v = (−1)^s × 10^q × C
+C = koeficient: celé číslo s p číslicemi d0 d1 … d(p−1)
+q = quantum (exponent koeficientu),  e = q + p − 1
+E = q + bias  (uložený exponent v posunutí)</pre>
+<p>Příklad, p = 4: 123,4 = 1234 × 10<sup>−1</sup> → C = 1234, q = −1. Normalizovaně 1,234 × 10<sup>2</sup>, tedy e = 2 = q + p − 1.</p>
+
+<h2>3. Parametry formátů</h2>
+<table>
+<tr><th></th><th>decimal32</th><th>decimal64</th><th>decimal128</th></tr>
+<tr><td>p (číslic)</td><td>7</td><td>16</td><td>34</td></tr>
+<tr><td>e<sub>max</sub></td><td>96</td><td>384</td><td>6144</td></tr>
+<tr><td>bias = e<sub>max</sub> + p − 2</td><td>101</td><td>398</td><td>6176</td></tr>
+<tr><td>pole G (w + 5 bitů)</td><td>11</td><td>13</td><td>17</td></tr>
+<tr><td>pole T</td><td>20</td><td>50</td><td>110</td></tr>
+</table>
+<p>decimal32: e<sub>min</sub> = 1 − 96 = −95. Uložený exponent E je od 0 do 191 (BF hexa), q od −101 do 90. Rozsah 0,000 001 × 10<sup>−95</sup> až 9,999 999 × 10<sup>96</sup>.</p>
+
+<h2>4. Rozložení bitů decimal32</h2>
+<pre class="calc">s | G0 … G10 (11 bitů) | T (20 bitů = 2 declety)
+G kóduje exponent E (8 bitů) a první číslici d0
+T kóduje zbylých 6 číslic: d1d2d3 a d4d5d6, každou trojici v 10 bitech</pre>
+<table>
+<tr><th>G0 … G4</th><th>význam</th></tr>
+<tr><td class="m">11111</td><td>NaN: G5 = 1 sNaN, G5 = 0 qNaN</td></tr>
+<tr><td class="m">11110</td><td>±∞ (znaménko podle s)</td></tr>
+<tr><td class="m">11 a G2G3 ≠ 11</td><td>d0 je 8 nebo 9: d0 = 8 + G4, horní bity E = G2G3</td></tr>
+<tr><td class="m">G0G1 ≠ 11</td><td>d0 je 0 až 7: d0 = 4G2 + 2G3 + G4, horní bity E = G0G1</td></tr>
+</table>
+<p>Zbylé bity G5 až G10 jsou dolní bity exponentu. <b>sNaN</b> (signaling) vyvolá výjimku a přerušení, <b>qNaN</b> (quiet) tiše prochází výpočtem.</p>
+
+<h2>5. Densely packed decimal (DPD)</h2>
+<p>V <b>BCD</b> má každá číslice 4 bity. Tři číslice = 12 bitů = 4096 kombinací, využije se jen 1000 (3096 zbytečných). <b>DPD</b> uloží tři číslice do <b>10 bitů</b> (declet): 1024 kombinací, využito 1000, <b>24 je nekanonických</b>.</p>
+<ul>
+<li><b>Kanonická</b> forma = kombinace, kterou definuje standard. Výsledek každé operace je kanonický.</li>
+<li><b>Nekanonická</b> forma se na vstupu přijme, ale standard ji nedefinuje (např. declety 11x11x111x).</li>
+</ul>
+
+<h2>6. Výjimky</h2>
+<table>
+<tr><th>výjimka</th><th>kdy</th></tr>
+<tr><td>neplatná operace (invalid)</td><td>0 × ∞, 0/0, ∞ − ∞, √ záporného čísla → NaN</td></tr>
+<tr><td>dělení nulou</td><td>konečné číslo / 0, log 0 → ±∞</td></tr>
+<tr><td>přetečení (overflow)</td><td>výsledek je větší než největší číslo formátu</td></tr>
+<tr><td>podtečení (underflow)</td><td>výsledek je menší než nejmenší normalizované číslo</td></tr>
+<tr><td>nepřesnost (inexact)</td><td>výsledek se musel zaokrouhlit</td></tr>
+</table>
+
+<h2>7. Zaokrouhlovací režimy</h2>
+<table>
+<tr><th>režim</th><th>2,45 → 1 místo</th><th>−0,735 → 2 místa</th></tr>
+<tr><td>k nejbližší, při shodě k sudé</td><td>2,4</td><td>−0,74</td></tr>
+<tr><td>k nejbližší, při shodě od nuly</td><td>2,5</td><td>−0,74</td></tr>
+<tr><td>k nule (useknutí)</td><td>2,4</td><td>−0,73</td></tr>
+<tr><td>k +∞ (nahoru)</td><td>2,5</td><td>−0,73</td></tr>
+<tr><td>k −∞ (dolů)</td><td>2,4</td><td>−0,74</td></tr>
+</table>
+<p>Pozor u záporných čísel: „nahoru“ znamená blíž k nule.</p>
+
+<h2>8. Sčítání: srovnání exponentů</h2>
+<p>Před sčítáním musí mít obě čísla stejný exponent. <b>Binárně</b> se menší exponent upraví na větší (significand menšího čísla se posune doprava). <b>Dekadicky</b> se vyšší quantum upraví na nižší (koeficient se posune doleva, dokud se vejde do p číslic).</p>
+
+<h2>Kvíz</h2>
+<div id="q1"></div>
+
+</main>
+
+<script src="../assets/quiz.js?v=8"></script>
+<script src="../assets/drill.js?v=8"></script>
+<script src="../assets/zaklady.js?v=8"></script>
+<script src="../assets/fp.js?v=8"></script>
+<script src="../assets/fpq.js?v=8"></script>
+<script>
+Quiz.mount("q1",ZQmix(FPQ.decimal));
+</script>
+</body>
+</html>
