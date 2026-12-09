@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tahák: pohyblivá řádová čárka</title>
+<link rel="stylesheet" href="../assets/course.css?v=8">
+<style>
+td .f{font-size:1.05em}
+pre.calc{font-family:var(--mono);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;line-height:1.6;overflow-x:auto}
+</style>
+</head>
+<body>
+<nav class="home-nav" aria-label="Navigace"><a class="home-btn" href="/" aria-label="Zp&#283;t na rozcestn&#237;k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>Dom&#367;</a><a class="home-btn" href="/zds-web/" aria-label="Zp&#283;t na menu p&#345;edm&#283;tu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>Menu</a></nav>
+<main>
+<nav class="crumbs"><a href="../index.html">← Rozcestník</a> · <a href="../lessons/0013-pohybliva-carka.html">Binární formáty</a> · <a href="../lessons/0014-dekadicka-carka.html">Dekadické formáty</a> · <a href="../lessons/0015-cvicny-test-5.html">Cvičný test 5</a></nav>
+<header class="lesson">
+<div class="kicker">ZDS · reference · test 5</div>
+<h1>Tahák: pohyblivá řádová čárka</h1>
+<p class="lede">IEEE 754 na jedné stránce: formáty, převody tam i zpět, zvláštní hodnoty, denormalizovaná čísla, zaokrouhlení, decimal32 a výjimky. Test 5 je teorie a převody bez aritmetiky.</p>
+</header>
+
+<h2>1. Hodnota čísla</h2>
+<pre class="calc">x = (−1)^s × 2^e × m        m = 1,T  (normalizované, skrytá jednička)
+E = e + bias               (exponent v posunutí, ukládá se E)
+bias = 2^(w−1) − 1         e_min = 1 − bias, e_max = bias
+p = t + 1                  (přesnost: T bitů + skrytá jednička)</pre>
+<p>Pořadí polí ve slově: <b>s | E | T</b>. Znaménko significandu je v <b>přímém kódu</b> (jen bit s), exponent v <b>posunutí</b>.</p>
+
+<h2>2. Formáty</h2>
+<table>
+<tr><th>formát</th><th>s</th><th>E (w)</th><th>T (t)</th><th>bias</th><th>e<sub>min</sub> … e<sub>max</sub></th><th>p</th><th>hexa číslic</th></tr>
+<tr><td><b>binary16</b></td><td>1</td><td>5</td><td>10</td><td>15</td><td>−14 … 15</td><td>11</td><td>4</td></tr>
+<tr><td><b>binary32</b></td><td>1</td><td>8</td><td>23</td><td>127</td><td>−126 … 127</td><td>24</td><td>8</td></tr>
+<tr><td><b>binary64</b></td><td>1</td><td>11</td><td>52</td><td>1023</td><td>−1022 … 1023</td><td>53</td><td>16</td></tr>
+<tr><td>binary128</td><td>1</td><td>15</td><td>112</td><td>16383</td><td>−16382 … 16383</td><td>113</td><td>32</td></tr>
+</table>
+<p>Základní formáty pro aritmetiku: binary32, binary64, binary128, decimal64, decimal128. <b>Jen výměnné</b>: binary16 a decimal32.</p>
+
+<h2>3. Desítkově → binary (postup)</h2>
+<pre class="calc">1. celá část dělením 2, desetinná násobením 2     −6,5 → 110,1
+2. normalizuj: čárka za první jedničku          1,101 × 2²  → e = 2
+3. E = e + bias, dvojkově na w bitů             b16: 2 + 15 = 17 = 10001
+4. T = bity ZA čárkou, doplnit nulami doprava   1010000000
+5. s E T po 4 bitech → hexa                     1 10001 1010000000
+                                                = 1100 0110 1000 0000 = C680</pre>
+<p>Posun čárky doleva o k míst → e = +k, doprava → e = −k. Příklad 0,15625 = 0,00101₂ = 1,01 × 2<sup>−3</sup> → b16 E = 12 → <b>3100</b>.</p>
+
+<h2>4. Binary → desítkově (postup)</h2>
+<pre class="calc">1. hexa → bity, rozděl na s | E | T           C980 = 1 | 10010 | 0110000000
+2. e = E − bias                                E = 18, e = 18 − 15 = 3
+3. m = 1,T  (u denormalizovaného 0,T)         m = 1,011
+4. posuň čárku o e (kladné doprava)           −1011₂ = −11</pre>
+<p><b>Zkratka pro binary32 a binary64:</b> stačí první 3 (b32) nebo 3–4 (b64) hexa číslice, zbytek je často nula. Když T = 0, je číslo čistá mocnina dvou: ±2<sup>e</sup>.</p>
+<p>binary64 exponent: první 3 hexa číslice = 12 bitů = s + 11 bitů E. Např. <b>C070</b> 0000 0000 0000 → 1 100 0000 0111 → E = 1031, e = 8 → <b>−256</b>.</p>
+
+<h2>5. Zvláštní hodnoty</h2>
+<table>
+<tr><th>E</th><th>T</th><th>význam</th><th>binary16</th><th>binary32</th></tr>
+<tr><td>0</td><td>0</td><td>±0 (dvě nuly)</td><td>0000 / 8000</td><td>00000000 / 80000000</td></tr>
+<tr><td>0</td><td>≠ 0</td><td>denormalizované: 0,T × 2<sup>e<sub>min</sub></sup></td><td>0001 … 03FF</td><td>00000001 …</td></tr>
+<tr><td>1 … max−1</td><td>cokoli</td><td>normalizované: 1,T × 2<sup>E−bias</sup></td><td>0400 … 7BFF</td><td>00800000 … 7F7FFFFF</td></tr>
+<tr><td>samé 1</td><td>0</td><td>±∞</td><td>7C00 / FC00</td><td>7F800000 / FF800000</td></tr>
+<tr><td>samé 1</td><td>≠ 0</td><td>NaN</td><td>např. 7E00</td><td>např. 7FC00000</td></tr>
+</table>
+<p>∞: 1/0, přetečení. NaN: 0/0, ∞ − ∞, 0 × ∞, ∞/∞, √(−1). Normalizovaná binary32 mají <b>1 ≤ E ≤ 254</b>, binary16 1 ≤ E ≤ 30.</p>
+
+<h2>6. Denormalizovaná (subnormální) čísla</h2>
+<pre class="calc">e &lt; e_min (b16: −14) → E = 0, bez skryté jedničky, exponent zůstane e_min
+(−1)¹ × 2⁻¹⁵ × 1,010111001 → posun o 1 doleva: 0,1010111001 × 2⁻¹⁴
+T = 1010111001 → 1 00000 1010111001 = 82B9
+2⁻¹⁶ × 1,1 → 0,011 × 2⁻¹⁴ → T = 0110000000 → 0 00000 0110000000 = 0180</pre>
+<p>Posun o k = e<sub>min</sub> − e míst: před T přidáš k − 1 nul a pak tu původně skrytou jedničku.</p>
+
+<h2>7. Rozsahy</h2>
+<table>
+<tr><th></th><th>binary16</th><th>binary32</th><th>binary64</th></tr>
+<tr><td>největší</td><td>(2 − 2<sup>−10</sup>) × 2<sup>15</sup> = 65 504 (7BFF)</td><td>≈ 3,4 · 10<sup>38</sup></td><td>≈ 1,8 · 10<sup>308</sup></td></tr>
+<tr><td>nejmenší normalizované</td><td>2<sup>−14</sup> ≈ 6,1 · 10<sup>−5</sup> (0400)</td><td>2<sup>−126</sup> ≈ 1,18 · 10<sup>−38</sup></td><td>2<sup>−1022</sup> ≈ 2,2 · 10<sup>−308</sup></td></tr>
+<tr><td>nejmenší denormalizované</td><td>2<sup>−24</sup> ≈ 6 · 10<sup>−8</sup> (0001)</td><td>2<sup>−149</sup> ≈ 1,4 · 10<sup>−45</sup></td><td>2<sup>−1074</sup></td></tr>
+</table>
+
+<h2>8. Vzory na kontrolu</h2>
+<table>
+<tr><th>číslo</th><th>binary16</th><th>binary32</th><th>binary64</th></tr>
+<tr><td>1</td><td>3C00</td><td>3F80 0000</td><td>3FF0 0000 0000 0000</td></tr>
+<tr><td>0,5</td><td>3800</td><td>3F00 0000</td><td>3FE0 0000 0000 0000</td></tr>
+<tr><td>−2</td><td>C000</td><td>C000 0000</td><td>C000 0000 0000 0000</td></tr>
+<tr><td>−0,75</td><td>BA00</td><td>BF40 0000</td><td>BFE8 0000 0000 0000</td></tr>
+<tr><td>−6,5</td><td>C680</td><td>C0D0 0000</td><td>C01A 0000 0000 0000</td></tr>
+<tr><td>−11</td><td>C980</td><td>C130 0000</td><td>C026 0000 0000 0000</td></tr>
+<tr><td>138,625</td><td>5855</td><td>430A A000</td><td>4061 5400 0000 0000</td></tr>
+<tr><td>0,1 (zaokrouhleno)</td><td>2E66</td><td>3DCC CCCD</td><td>3FB9 9999 9999 999A</td></tr>
+</table>
+<p>Rychlá kontrola: binary16 kladná čísla ≥ 1 začínají 3C a víc, záporná mají první hexa číslici 8–F.</p>
+
+<h2>9. Zaokrouhlení</h2>
+<ul>
+<li><b>Výchozí:</b> k nejbližší, při shodě k <b>sudé</b> (poslední bit 0).</li>
+<li>Další: k nule (useknutí), k +∞, k −∞, k nejbližší a při shodě od nuly (hlavně decimal).</li>
+<li>První odříznutý bit (guard) 0 → dolů. Guard 1 a za ním ještě jednička → nahoru. Guard 1 a za ním samé nuly → shoda → k sudé.</li>
+<li><b>ulp</b> = váha posledního bitu T = vzdálenost k sousednímu číslu.</li>
+<li>0,1 nejde uložit přesně (dvojkově periodické), proto se zaokrouhlí.</li>
+</ul>
+<table>
+<tr><th>režim</th><th>2,45 → 1 místo</th><th>−0,735 → 2 místa</th></tr>
+<tr><td>k nejbližší, shoda k sudé</td><td>2,4</td><td>−0,74</td></tr>
+<tr><td>k nejbližší, shoda od nuly</td><td>2,5</td><td>−0,74</td></tr>
+<tr><td>k nule</td><td>2,4</td><td>−0,73</td></tr>
+<tr><td>k +∞</td><td>2,5</td><td>−0,73</td></tr>
+<tr><td>k −∞</td><td>2,4</td><td>−0,74</td></tr>
+</table>
+
+<h2>10. Výjimky IEEE 754 (5)</h2>
+<table>
+<tr><th>výjimka</th><th>kdy</th></tr>
+<tr><td>neplatná operace (invalid)</td><td>0 × ∞, 0/0, ∞ − ∞, √ záporného → NaN</td></tr>
+<tr><td>dělení nulou</td><td>konečné ≠ 0 děleno 0, log 0 → ±∞</td></tr>
+<tr><td>přetečení (overflow)</td><td>výsledek větší než největší číslo formátu</td></tr>
+<tr><td>podtečení (underflow)</td><td>výsledek menší než nejmenší normalizované</td></tr>
+<tr><td>nepřesnost (inexact)</td><td>výsledek se musel zaokrouhlit</td></tr>
+</table>
+
+<h2>11. Dekadické formáty (decimal32/64/128)</h2>
+<pre class="calc">v = (−1)^s × 10^q × C     C = celé číslo s p číslicemi
+e = q + p − 1             E = q + bias</pre>
+<table>
+<tr><th></th><th>decimal32</th><th>decimal64</th><th>decimal128</th></tr>
+<tr><td>p (číslic)</td><td>7</td><td>16</td><td>34</td></tr>
+<tr><td>e<sub>max</sub></td><td>96</td><td>384</td><td>6144</td></tr>
+<tr><td>bias = e<sub>max</sub> + p − 2</td><td>101</td><td>398</td><td>6176</td></tr>
+<tr><td>pole G (w + 5)</td><td>11</td><td>13</td><td>17</td></tr>
+<tr><td>pole T</td><td>20 (2 declety)</td><td>50</td><td>110</td></tr>
+</table>
+<ul>
+<li>decimal32: <b>s | G (11 b) | T (20 b)</b>. G nese exponent (8 b) a první číslici d0, T zbylých 6 číslic po trojicích.</li>
+<li>G0…G4 = 11111 → NaN (G5 = 1 sNaN, 0 qNaN), 11110 → ±∞, 11xx → d0 = 8 nebo 9, jinak d0 = 0 až 7.</li>
+<li><b>DPD</b> (densely packed decimal): 3 číslice v 10 bitech (declet). 1024 kombinací, využito 1000, 24 nekanonických. BCD by potřebovalo 12 bitů.</li>
+<li>sNaN vyvolá výjimku, qNaN tiše prochází výpočtem.</li>
+<li>Sčítání: binárně se menší exponent upraví na větší, dekadicky vyšší quantum na nižší.</li>
+<li>Proč decimal: 0,1 jde uložit přesně (banky, účetnictví).</li>
+</ul>
+
+<h2>12. Na co si dát pozor</h2>
+<ul>
+<li>Do T nejde skrytá jednička. Bity T doplňuješ nulami <b>zprava</b>.</li>
+<li>E doplňuješ nulami <b>zleva</b> na w bitů.</li>
+<li>bias je 2<sup>w−1</sup> − 1 (127, ne 128).</li>
+<li>Endianitu (pořadí bajtů) standard neřeší, určuje ji procesor.</li>
+<li>Záporné číslo se neukládá v doplňku: jen se nastaví s = 1, zbytek je stejný jako u kladného.</li>
+</ul>
+</main>
+<script src="/report.js?v=3" defer></script>
+</body>
+</html>
